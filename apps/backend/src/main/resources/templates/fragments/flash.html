@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="messages" class="nv-flash-stack">
+    <div th:if="${success != null}" class="nv-alert nv-alert-success" th:text="${success}">Success message</div>
+    <div th:if="${successMessage != null}" class="nv-alert nv-alert-success">
+        <p th:text="${successMessage}">Success message</p>
+        <p th:if="${redemptionCode != null}" class="nv-alert__meta">
+            Redemption code:
+            <strong th:text="${redemptionCode}">NV-XXXX-XXXX</strong>
+        </p>
+    </div>
+    <div th:if="${sessionSummary != null}" class="nv-alert nv-alert-success" th:text="${sessionSummary}">Session summary</div>
+    <div th:if="${sessionMessage != null}" class="nv-alert nv-alert-info" th:text="${sessionMessage}">Session status</div>
+    <div th:if="${flashInfo != null}" class="nv-alert nv-alert-info" th:text="${flashInfo}">Info message</div>
+    <div th:if="${error != null}" class="nv-alert nv-alert-danger" th:text="${error}">Error message</div>
+    <div th:if="${errorMessage != null}" class="nv-alert nv-alert-danger" th:text="${errorMessage}">Error message</div>
+    <div th:if="${taskError != null}" class="nv-alert nv-alert-danger" th:text="${taskError}">Task error</div>
+    <div th:if="${noteError != null}" class="nv-alert nv-alert-danger" th:text="${noteError}">Note error</div>
+</div>
+</body>
+</html>

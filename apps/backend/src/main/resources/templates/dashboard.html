@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Dashboard')}"></head>
+<body>
+<div class="nv-app-shell">
+    <div th:replace="~{fragments/layout :: appSidebar}"></div>
+
+    <div class="nv-main">
+        <div th:replace="~{fragments/layout :: appTopbar('Dashboard', 'Your real study overview across modules, courses, focus, and rewards.')}"></div>
+
+        <main class="nv-page">
+            <div th:replace="~{fragments/flash :: messages}"></div>
+
+            <section th:if="${dashboard.activeSession != null}" class="nv-session-spotlight">
+                <div>
+                    <p class="nv-kicker" style="color: rgba(255,255,255,0.7);">Active session</p>
+                    <h3>Focus session running on <span th:text="${dashboard.activeSessionTargetTitle}">Study target</span></h3>
+                    <p>Resume the current session or stop it from the focus workspace.</p>
+                </div>
+                <a th:href="@{/focus/active}" class="nv-btn nv-btn-secondary">Resume session</a>
+            </section>
+
+            <section class="nv-page-header">
+                <div class="nv-page-header__copy">
+                    <p class="nv-kicker">Student overview</p>
+                    <h2 th:text="|Welcome back, ${dashboard.studentName}|">Welcome back, Student</h2>
+                    <p>Use this page to pick the next useful study action instead of hunting across modules, courses, and reports.</p>
+                </div>
+            </section>
+
+            <section class="nv-metrics-grid">
+                <article class="nv-card nv-metric-card">
+                    <div class="nv-metric-card__header">
+                        <div class="nv-metric-card__icon"><span class="material-symbols-outlined">stars</span></div>
+                        <span class="nv-badge nv-badge-success">Available</span>
+                    </div>
+                    <div class="nv-stat-value" th:text="${dashboard.rewardsAndChallenges.pointsBalance}">0</div>
+                    <div class="nv-metric-card__label">Points balance</div>
+                </article>
+
+                <article class="nv-card nv-metric-card">
+                    <div class="nv-metric-card__header">
+                        <div class="nv-metric-card__icon"><span class="material-symbols-outlined">schedule</span></div>
+                        <span class="nv-badge nv-badge-primary">7 Days</span>
+                    </div>
+                    <div class="nv-stat-value" th:text="|${dashboard.focusSummary.weeklyFocusMinutes}m|">0m</div>
+                    <div class="nv-metric-card__label">Weekly focus time</div>
+                </article>
+
+                <article class="nv-card nv-metric-card">
+                    <div class="nv-metric-card__header">
+                        <div class="nv-metric-card__icon"><span class="material-symbols-outlined">local_fire_department</span></div>
+                        <span class="nv-badge nv-badge-warning">Streak</span>
+                    </div>
+                    <div class="nv-stat-value" th:text="${dashboard.focusSummary.currentStreakDays}">0</div>
+                    <div class="nv-metric-card__label">Focused days</div>
+                </article>
+
+                <article class="nv-card nv-metric-card">
+                    <div class="nv-metric-card__header">
+                        <div class="nv-metric-card__icon"><span class="material-symbols-outlined">psychology</span></div>
+                        <span class="nv-badge nv-badge-success">Today</span>
+                    </div>
+                    <div class="nv-stat-value" th:text="|${#numbers.formatDecimal(dashboard.focusSummary.averageEngagementToday, 1, 0)}%|">0%</div>
+                    <div class="nv-metric-card__label">Average engagement</div>
+                </article>
+            </section>
+
+            <section class="nv-panel" style="margin-top: 1.5rem;">
+                <div class="nv-panel__header">
+                    <div>
+                        <p class="nv-kicker">Next actions</p>
+                        <h3>What should you do now?</h3>
+                    </div>
+                </div>
+                <div class="nv-task-list">
+                    <article th:each="action : ${dashboard.quickActions}" class="nv-task-row">
+                        <div class="nv-task-row__left">
+                            <div class="nv-icon-btn" style="background: rgba(99, 102, 241, 0.1); border-color: transparent;">
+                                <span class="material-symbols-outlined" style="color: var(--nv-color-primary);" th:text="${action.style == 'primary' ? 'bolt' : 'arrow_forward'}">arrow_forward</span>
+                            </div>
+                            <div>
+                                <div class="nv-task-row__title" th:text="${action.title}">Action title</div>
+                                <p class="nv-subtitle" style="margin-top: 0.25rem;" th:text="${action.description}">Action description</p>
+                            </div>
+                        </div>
+                        <a th:href="${action.path}"
+                           class="nv-btn btn-sm"
+                           th:classappend="${action.style == 'primary' ? ' nv-btn-primary' : (action.style == 'secondary' ? ' nv-btn-secondary' : ' nv-btn-ghost')}"
+                           th:text="${action.title}">Open</a>
+                    </article>
+                </div>
+            </section>
+
+            <section class="nv-section" style="margin-top: 1.5rem;">
+                <div class="nv-page-header">
+                    <div class="nv-page-header__copy">
+                        <h3>Study modules</h3>
+                        <p>Your private workspace modules with task and note load.</p>
+                    </div>
+                    <div class="nv-section-actions">
+                        <a th:href="@{/boards}" class="nv-btn nv-btn-secondary">View all modules</a>
+                        <a th:href="@{/boards/new}" class="nv-btn nv-btn-primary">Create module</a>
+                    </div>
+                </div>
+
+                <div th:if="${#lists.isEmpty(dashboard.modules)}" class="nv-card nv-empty">
+                    <strong>No modules yet</strong>
+                    Create your first module to manage notes, tasks, files, and focus sessions.
+                </div>
+
+                <div th:unless="${#lists.isEmpty(dashboard.modules)}" class="nv-task-list">
+                    <article th:each="module : ${dashboard.modules}" class="nv-task-row">
+                        <div class="nv-task-row__left">
+                            <div class="nv-icon-btn" style="background: rgba(16, 185, 129, 0.1); border-color: transparent;">
+                                <span class="material-symbols-outlined" style="color: var(--nv-color-success);">workspaces</span>
+                            </div>
+                            <div>
+                                <div class="nv-task-row__title" th:text="${module.title}">Module title</div>
+                                <div class="nv-task-meta" style="margin-top: 0.25rem;">
+                                    <span th:text="${module.pendingTasks > 0 ? module.pendingTasks + ' pending tasks' : 'Tasks on track'}">On track</span>
+                                    <span th:text="|${module.noteCount} notes|">0 notes</span>
+                                    <span th:text="|${module.completionPercent}% complete|">0%</span>
+                                </div>
+                                <p class="nv-subtitle" style="margin-top: 0.25rem;" th:text="${module.description != null and !#strings.isEmpty(module.description) ? module.description : 'Your private study space.'}">
+                                    Module description
+                                </p>
+                            </div>
+                        </div>
+                        <a th:href="@{/boards/{id}(id=${module.id})}" class="nv-btn nv-btn-secondary btn-sm">Open module</a>
+                    </article>
+                </div>
+            </section>
+
+            <section class="nv-section" style="margin-top: 1.5rem;">
+                <div class="nv-page-header">
+                    <div class="nv-page-header__copy">
+                        <h3>Enrolled courses</h3>
+                        <p>Pick up your course work where you left it.</p>
+                    </div>
+                    <div class="nv-section-actions">
+                        <a th:href="@{/courses}" class="nv-btn nv-btn-secondary">Browse courses</a>
+                    </div>
+                </div>
+
+                <div th:if="${#lists.isEmpty(dashboard.enrolledCourses)}" class="nv-card nv-empty">
+                    <strong>No enrolled courses yet</strong>
+                    Browse the course catalog and enroll to bring lesson progress and assignments into this dashboard.
+                </div>
+
+                <div th:unless="${#lists.isEmpty(dashboard.enrolledCourses)}" class="nv-task-list">
+                    <article th:each="course : ${dashboard.enrolledCourses}" class="nv-task-row">
+                        <div class="nv-task-row__left">
+                            <div class="nv-icon-btn" style="background: rgba(245, 158, 11, 0.1); border-color: transparent;">
+                                <span class="material-symbols-outlined" style="color: var(--nv-color-warning);">school</span>
+                            </div>
+                            <div style="flex: 1;">
+                                <div class="nv-task-row__title" th:text="${course.title}">Course title</div>
+                                <div class="nv-task-meta" style="margin-top: 0.25rem;">
+                                    <span th:text="|${course.completedLessons}/${course.totalLessons} lessons|">0/0 lessons</span>
+                                    <span th:text="|${course.submittedAssignmentCount}/${course.assignmentCount} assignments|">0/0 assignments</span>
+                                </div>
+                                <p class="nv-subtitle" style="margin-top: 0.25rem;" th:text="${course.shortDescription != null and !#strings.isEmpty(course.shortDescription) ? course.shortDescription : 'Structured course path.'}">
+                                    Course description
+                                </p>
+                            </div>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 1.5rem;">
+                            <div style="text-align: right;">
+                                <div class="nv-progress" style="width: 100px; margin-bottom: 0.25rem;">
+                                    <span th:style="|width:${course.progressPercent}%|"></span>
+                                </div>
+                                <small style="color: var(--nv-text-muted);" th:text="|${#numbers.formatDecimal(course.progressPercent, 1, 0)}%|">0%</small>
+                            </div>
+                            <a th:href="${course.path}" class="nv-btn nv-btn-secondary btn-sm">Continue</a>
+                        </div>
+                    </article>
+                </div>
+            </section>
+
+            <section class="nv-workspace-grid" style="margin-top: 1.5rem; display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; align-items: stretch;">
+                <section class="nv-panel" style="display: flex; flex-direction: column; height: 100%;">
+                    <div class="nv-panel__header">
+                        <div>
+                            <p class="nv-kicker">Upcoming schedule</p>
+                            <h3>Timetable</h3>
+                        </div>
+                        <a th:href="@{/timetable}" class="nv-btn nv-btn-ghost btn-sm">Open timetable</a>
+                    </div>
+
+                    <div th:if="${#lists.isEmpty(dashboard.upcomingTimetable)}" class="nv-empty" style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; background: rgba(99, 102, 241, 0.05); border-radius: 8px; padding: 2rem; margin-top: 1rem;">
+                        <span class="material-symbols-outlined" style="font-size: 2.5rem; color: var(--nv-color-primary); margin-bottom: 0.5rem;">event</span>
+                        <strong style="color: var(--nv-text-primary); font-size: 1.05rem;">No upcoming sessions</strong>
+                        <p style="color: var(--nv-text-muted); margin-top: 0.25rem;">Plan your study slot.</p>
+                    </div>
+
+                    <div th:unless="${#lists.isEmpty(dashboard.upcomingTimetable)}" class="nv-task-list" style="flex: 1; margin-top: 1rem;">
+                        <article th:each="entry : ${dashboard.upcomingTimetable}" class="nv-task-row">
+                            <div class="nv-task-row__left">
+                                <div class="nv-icon-btn" style="background: rgba(99, 102, 241, 0.1); border-color: transparent;">
+                                    <span class="material-symbols-outlined" style="color: var(--nv-color-primary);">calendar_today</span>
+                                </div>
+                                <div>
+                                    <div class="nv-task-row__title" th:text="${entry.title}">Entry</div>
+                                    <div class="nv-task-meta">
+                                        <span th:text="${#temporals.format(entry.startAt, 'MMM dd, h:mm a')}">Start</span>
+                                        <span th:text="${#strings.capitalize(#strings.toLowerCase(entry.entryType.name()))}">Study</span>
+                                    </div>
+                                    <p class="nv-subtitle" style="margin-top: 0.35rem;"
+                                       th:text="${entry.description != null and !#strings.isEmpty(entry.description) ? entry.description : 'Scheduled study block.'}">
+                                        Description
+                                    </p>
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+                </section>
+
+                <section class="nv-panel" style="display: flex; flex-direction: column; height: 100%;">
+                    <div class="nv-panel__header">
+                        <div>
+                            <p class="nv-kicker">Rewards and challenges</p>
+                            <h3>Gamification snapshot</h3>
+                        </div>
+                        <a th:href="@{/rewards}" class="nv-btn nv-btn-ghost btn-sm">Open rewards</a>
+                    </div>
+
+                    <div class="nv-task-list" style="flex: 1; margin-top: 1rem; display: flex; flex-direction: column; gap: 0.5rem;">
+                        <article class="nv-task-row" style="background: var(--nv-bg-surface-elevated); border: 1px solid var(--nv-border-color); border-radius: 8px;">
+                            <div class="nv-task-row__left">
+                                <div>
+                                    <div class="nv-task-row__title">Points earned</div>
+                                    <div class="nv-task-meta">
+                                        <span th:text="${dashboard.rewardsAndChallenges.totalPointsEarned}">0</span>
+                                        <span th:text="|${dashboard.rewardsAndChallenges.redeemableRewardsCount} rewards redeemable|">0 rewards</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </article>
+
+                        <article class="nv-task-row" th:if="${dashboard.rewardsAndChallenges.featuredRewardName != null}" style="background: var(--nv-bg-surface-elevated); border: 1px solid var(--nv-border-color); border-radius: 8px;">
+                            <div class="nv-task-row__left">
+                                <div>
+                                    <div class="nv-task-row__title" th:text="${dashboard.rewardsAndChallenges.featuredRewardName}">Reward</div>
+                                    <div class="nv-task-meta">
+                                        <span th:text="|${dashboard.rewardsAndChallenges.featuredRewardCost} points|">0 points</span>
+                                        <span th:text="${dashboard.rewardsAndChallenges.featuredRewardAffordable ? 'Ready to redeem' : 'Keep earning'}">Status</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </article>
+
+                        <article class="nv-task-row" th:if="${dashboard.rewardsAndChallenges.featuredChallengeTitle != null}" style="background: var(--nv-bg-surface-elevated); border: 1px solid var(--nv-border-color); border-radius: 8px;">
+                            <div class="nv-task-row__left">
+                                <div>
+                                    <div class="nv-task-row__title" th:text="${dashboard.rewardsAndChallenges.featuredChallengeTitle}">Challenge</div>
+                                    <div class="nv-task-meta">
+                                        <span th:text="|${dashboard.rewardsAndChallenges.featuredChallengeRewardPoints} pts reward|">0 pts</span>
+                                        <span th:text="${dashboard.rewardsAndChallenges.featuredChallengeCompleted ? 'Completed' : 'Active'}">Active</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </article>
+
+                        <div class="nv-inline-meta" style="margin-top: auto; padding-top: 1rem;">
+                            <span th:text="|${dashboard.rewardsAndChallenges.activeChallengesCount} active challenges|">0 active challenges</span>
+                            <span th:text="|${dashboard.rewardsAndChallenges.completedChallengesCount} completed|">0 completed</span>
+                        </div>
+                    </div>
+                </section>
+            </section>
+
+            <section class="nv-section" style="margin-top: 1.5rem;">
+                <div class="nv-page-header">
+                    <div class="nv-page-header__copy">
+                        <h3>Recent focus sessions</h3>
+                        <p>Review the latest completed sessions and jump back into the related report.</p>
+                    </div>
+                    <div class="nv-section-actions">
+                        <a th:href="@{/focus/history}" class="nv-btn nv-btn-secondary">Open history</a>
+                    </div>
+                </div>
+
+                <div th:if="${#lists.isEmpty(dashboard.recentSessions)}" class="nv-card nv-empty">
+                    <strong>No completed sessions yet</strong>
+                    Start a focus session from the Focus Hub or a module to generate your first report.
+                </div>
+
+                <div th:unless="${#lists.isEmpty(dashboard.recentSessions)}" class="nv-task-list">
+                    <article th:each="session : ${dashboard.recentSessions}" class="nv-task-row">
+                        <div class="nv-task-row__left">
+                            <div class="nv-icon-btn" style="background: rgba(99, 102, 241, 0.1); border-color: transparent;">
+                                <span class="material-symbols-outlined" style="color: var(--nv-color-primary);">history</span>
+                            </div>
+                            <div>
+                                <div class="nv-task-row__title" th:text="${session.targetTitle}">Target</div>
+                                <div class="nv-task-meta">
+                                    <span th:text="|${session.totalDurationMinutes} min total|">0 min</span>
+                                    <span th:text="|${session.focusDurationMinutes} min focused|">0 min focused</span>
+                                    <span th:text="|${#numbers.formatDecimal(session.averageEngagement, 1, 0)}% avg|">0% avg</span>
+                                </div>
+                                <p class="nv-subtitle" style="margin-top: 0.35rem;" th:text="${session.summaryText}">Summary</p>
+                            </div>
+                        </div>
+                        <div class="nv-inline-form" style="gap: 0.5rem;">
+                            <a th:href="@{/focus/{id}/report(id=${session.sessionId})}" class="nv-btn nv-btn-ghost btn-sm">Report</a>
+                            <a th:href="${session.targetPath}" class="nv-btn nv-btn-secondary btn-sm">Open context</a>
+                        </div>
+                    </article>
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+</body>
+</html>

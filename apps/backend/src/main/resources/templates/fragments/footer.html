@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<footer th:fragment="footer" class="footer">
+    <div class="footer-container">
+        <div th:replace="~{fragments/layout :: brandLink('/', 'Adaptive Learning', 'nv-brand--footer')}"></div>
+        <p class="footer-text">&copy; 2026 Nimvara. Adaptive Learning Platform. All rights reserved.</p>
+    </div>
+</footer>
+
+</body>
+</html>

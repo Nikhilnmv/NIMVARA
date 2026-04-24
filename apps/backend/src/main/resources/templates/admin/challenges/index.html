@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Admin Challenges')}"></head>
+<body>
+<div class="nv-app-shell">
+    <div th:replace="~{fragments/layout :: adminSidebar}"></div>
+
+    <div class="nv-main">
+        <div th:replace="~{fragments/layout :: adminTopbar('Admin Challenges', 'Focus-based challenge definitions with typed rule windows and automatic completion.')}"></div>
+
+        <main class="nv-page">
+            <div th:replace="~{fragments/flash :: messages}"></div>
+
+            <section class="nv-page-header">
+                <div class="nv-page-header__copy">
+                    <p class="nv-kicker">Gamification admin</p>
+                    <h2>Challenge definitions</h2>
+                    <p>Admins define rules here. Students complete them automatically from focus-session logs.</p>
+                </div>
+                <div class="nv-section-actions">
+                    <a th:href="@{/admin/challenges/new}" class="nv-btn nv-btn-primary">Create challenge</a>
+                </div>
+            </section>
+
+            <section th:if="${#lists.isEmpty(challenges)}" class="nv-card nv-empty">
+                <strong>No challenges defined</strong>
+                Create the first focus-based challenge to activate the student reward loop.
+            </section>
+
+            <section th:unless="${#lists.isEmpty(challenges)}" class="nv-table-toolbar" style="display: flex; gap: 1rem; margin-bottom: 1rem; background: var(--nv-bg-surface-elevated); padding: 1rem; border-radius: 8px; border: 1px solid var(--nv-border-color);">
+                <div class="nv-form-group" style="margin: 0; flex-grow: 1;">
+                    <div style="position: relative;">
+                        <span class="material-symbols-outlined" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--nv-text-muted); pointer-events: none;">search</span>
+                        <input type="text" id="challengeSearch" class="nv-input" placeholder="Search challenges by title..." style="padding-left: 2.5rem;">
+                    </div>
+                </div>
+                <div class="nv-form-group" style="margin: 0; min-width: 200px;">
+                    <select id="statusFilter" class="nv-input">
+                        <option value="all">All statuses</option>
+                        <option value="true">Active</option>
+                        <option value="false">Archived</option>
+                    </select>
+                </div>
+            </section>
+
+            <section th:unless="${#lists.isEmpty(challenges)}" class="nv-table-wrap">
+                <table class="nv-table" id="challengesTable">
+                    <thead>
+                    <tr>
+                        <th style="width: 30%;">Challenge</th>
+                        <th>Type</th>
+                        <th>Target</th>
+                        <th>Points</th>
+                        <th>Schedule</th>
+                        <th>Status</th>
+                        <th style="text-align: right;">Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="challenge : ${challenges}" class="challenge-row" th:data-status="${challenge.active}">
+                        <td>
+                            <strong class="challenge-title" th:text="${challenge.title}" style="display: block; font-size: 1.05rem; color: var(--nv-text-primary);">Challenge</strong>
+                            <div class="nv-text-muted" th:text="${challenge.description != null && !challenge.description.isBlank() ? challenge.description : 'No description'}">Description</div>
+                        </td>
+                        <td th:text="${challenge.challengeType}">SESSIONS_COUNT</td>
+                        <td>
+                            <div class="nv-inline-meta">
+                                <span th:text="|Primary ${challenge.targetValue}|">Primary 1</span>
+                                <span th:text="${challenge.repeatable ? 'Repeatable' : 'One-time'}">One-time</span>
+                            </div>
+                        </td>
+                        <td th:text="|${challenge.pointsReward} pts|">50 pts</td>
+                        <td>
+                            <div class="nv-inline-meta">
+                                <span th:text="${challenge.startsAt != null ? #temporals.format(challenge.startsAt, 'MMM dd, yyyy') : 'Starts immediately'}">Starts immediately</span>
+                                <span th:text="${challenge.endsAt != null ? 'Ends ' + #temporals.format(challenge.endsAt, 'MMM dd, yyyy') : 'No end date'}">No end date</span>
+                            </div>
+                        </td>
+                        <td>
+                            <span th:if="${challenge.active}" class="nv-badge nv-badge-success">Active</span>
+                            <span th:unless="${challenge.active}" class="nv-badge nv-badge-muted">Archived</span>
+                        </td>
+                        <td style="text-align: right;">
+                            <div class="nv-inline-meta" style="justify-content: flex-end;">
+                                <a th:href="@{/admin/challenges/{id}/edit(id=${challenge.id})}" class="nv-btn nv-btn-ghost btn-sm">Edit</a>
+                                <form th:if="${challenge.active}" th:action="@{/admin/challenges/{id}/archive(id=${challenge.id})}" method="post" class="d-inline">
+                                    <button type="submit" class="nv-btn nv-btn-secondary btn-sm" onclick="return confirm('Archive this challenge?');">Archive</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr id="noResultsRow" style="display: none;">
+                        <td colspan="7" style="text-align: center; padding: 3rem 1rem; color: var(--nv-text-muted);">
+                            No challenges match your search criteria.
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </section>
+            
+            <script th:inline="javascript">
+                document.addEventListener('DOMContentLoaded', function() {
+                    const searchInput = document.getElementById('challengeSearch');
+                    const statusFilter = document.getElementById('statusFilter');
+                    const rows = document.querySelectorAll('.challenge-row');
+                    const noResultsRow = document.getElementById('noResultsRow');
+
+                    if (!searchInput || !statusFilter) return;
+
+                    function filterTable() {
+                        const searchTerm = searchInput.value.toLowerCase();
+                        const statusTerm = statusFilter.value;
+                        let visibleCount = 0;
+
+                        rows.forEach(row => {
+                            const title = row.querySelector('.challenge-title').textContent.toLowerCase();
+                            const status = row.getAttribute('data-status'); // 'true' or 'false'
+                            
+                            const matchesSearch = title.includes(searchTerm);
+                            const matchesStatus = statusTerm === 'all' || status === statusTerm;
+
+                            if (matchesSearch && matchesStatus) {
+                                row.style.display = '';
+                                visibleCount++;
+                            } else {
+                                row.style.display = 'none';
+                            }
+                        });
+
+                        if (visibleCount === 0) {
+                            noResultsRow.style.display = '';
+                        } else {
+                            noResultsRow.style.display = 'none';
+                        }
+                    }
+
+                    searchInput.addEventListener('input', filterTable);
+                    statusFilter.addEventListener('change', filterTable);
+                });
+            </script>
+        </main>
+    </div>
+</div>
+</body>
+</html>

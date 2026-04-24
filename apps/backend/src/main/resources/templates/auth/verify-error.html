@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Verification Error')}"></head>
+<body>
+<div class="nv-auth-shell">
+    <section class="nv-auth-showcase">
+        <div class="nv-auth-showcase__card">
+            <p class="nv-kicker" style="color: rgba(255,255,255,0.72);">Verification Issue</p>
+            <h1>Unable to verify your secure link.</h1>
+            <p>Your verification token appears to be invalid, expired, or has already been used.</p>
+        </div>
+
+        <div class="nv-auth-showcase__card">
+            <strong>How to resolve</strong>
+            <p>You can easily request a fresh verification link, or log in if your account is already active.</p>
+        </div>
+    </section>
+
+    <main class="nv-auth-panel">
+        <div class="nv-auth-panel__inner">
+            <div class="nv-auth-header">
+                <div th:replace="~{fragments/layout :: brandLink('/', 'Verification Error', '')}"></div>
+
+            </div>
+
+            <section class="nv-card nv-auth-card">
+                <div class="nv-auth-header__copy">
+                    <h2>❌ Verification Failed</h2>
+                    <p>Unable to verify your email address.</p>
+                </div>
+
+                <div class="nv-alert nv-alert-danger">
+                    <strong>Invalid verification link</strong>
+                    <p class="nv-alert__meta" th:if="${reason == 'invalid'}">
+                        The verification link is invalid or not found in our system.
+                    </p>
+                    <p class="nv-alert__meta" th:if="${reason == 'used'}">
+                        This verification link has already been used. Your account may already be verified.
+                    </p>
+                    <p class="nv-alert__meta" th:if="${reason == 'system'}">
+                        A system error occurred. Please try again or contact support.
+                    </p>
+                    <p class="nv-alert__meta" th:unless="${reason}">
+                        The verification link is invalid or has expired.
+                    </p>
+                </div>
+
+                <div class="nv-section">
+                    <div class="nv-info-list">
+                        <div class="nv-outline-link">
+                            <strong>🔄 Request New Link</strong>
+                            <small>Get a fresh verification email sent to your inbox</small>
+                        </div>
+
+                        <div class="nv-outline-link">
+                            <strong>✅ Already Verified?</strong>
+                            <small>Try logging in - your account may already be active</small>
+                        </div>
+
+                        <div class="nv-outline-link">
+                            <strong>📧 Check Your Email</strong>
+                            <small>Make sure you're using the most recent verification link</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="nv-section">
+                    <a th:href="@{/resend-verification}" class="nv-btn nv-btn-primary nv-btn-block">
+                        Request New Verification Email
+                    </a>
+                    <a th:href="@{/login}" class="nv-btn nv-btn-secondary nv-btn-block">
+                        Try Logging In
+                    </a>
+                </div>
+            </section>
+
+            <p class="nv-auth-footer">
+                Need help?
+                <a th:href="@{/}">Contact support</a>
+            </p>
+        </div>
+    </main>
+</div>
+</body>
+</html>

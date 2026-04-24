@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body>
+<div class="nv-app-shell">
+    <div th:replace="~{fragments/layout :: appSidebar}"></div>
+
+    <div class="nv-main">
+        <div th:replace="~{fragments/layout :: appTopbar(${pageTitle}, 'Review the balance impact before confirming redemption.')}"></div>
+
+        <main class="nv-page" style="display: flex; align-items: center; justify-content: center; min-height: 80vh;">
+            <div class="nv-confirm-shell" style="width: 100%; max-width: 500px;">
+                <section class="nv-card nv-confirm-card" style="padding: 2.5rem; text-align: center;">
+                    <div style="width: 80px; height: 80px; background: linear-gradient(135deg, var(--nv-color-primary) 0%, #8b5cf6 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem auto; color: white;">
+                        <span class="material-symbols-outlined" style="font-size: 2.5rem;">redeem</span>
+                    </div>
+                
+                    <div class="nv-page-header__copy" style="margin-bottom: 2rem;">
+                        <p class="nv-kicker" style="justify-content: center;">Confirm redemption</p>
+                        <h2 th:text="${reward.name}" style="font-size: 1.5rem; margin-bottom: 0.5rem;">Reward name</h2>
+                        <p th:text="${reward.description}" style="opacity: 0.8; font-size: 0.95rem;">Reward description</p>
+                    </div>
+
+                    <div class="nv-panel" style="background: var(--nv-bg-surface-elevated); border: 1px solid var(--nv-border-color); border-radius: 12px; padding: 1.5rem; text-align: left; margin-bottom: 2rem;">
+                        <div class="nv-balance-list" style="display: flex; flex-direction: column; gap: 0.75rem;">
+                            <div class="nv-balance-row" style="display: flex; justify-content: space-between; font-size: 0.9rem;">
+                                <span style="opacity: 0.8;">Current points</span>
+                                <strong th:text="|${availablePoints} pts|">0 pts</strong>
+                            </div>
+                            <div class="nv-balance-row" style="display: flex; justify-content: space-between; font-size: 0.9rem; color: var(--nv-danger);">
+                                <span>Reward cost</span>
+                                <strong style="display: flex; align-items: center; gap: 0.25rem;">
+                                    <span class="material-symbols-outlined" style="font-size: 1rem;">stars</span>
+                                    <span th:text="|- ${reward.pointsCost} pts|">- 100 pts</span>
+                                </strong>
+                            </div>
+                            <div style="height: 1px; background: var(--nv-border-color); margin: 0.5rem 0;"></div>
+                            <div class="nv-balance-row" style="display: flex; justify-content: space-between; font-size: 1.05rem;">
+                                <span style="font-weight: 500;">Remaining balance</span>
+                                <strong th:text="|${availablePoints - reward.pointsCost} pts|">0 pts</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div th:if="${!canAfford}" style="background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.2); color: var(--nv-danger); padding: 1rem; border-radius: 8px; margin-bottom: 2rem; font-size: 0.9rem;">
+                        <span class="material-symbols-outlined" style="vertical-align: middle; font-size: 1.1rem; margin-right: 0.25rem;">error</span>
+                        You need <strong th:text="${reward.pointsCost - availablePoints}">0</strong> more points for this reward.
+                    </div>
+
+                    <form th:action="@{/rewards/{id}/redeem(id=${reward.id})}" method="post" style="display: flex; flex-direction: column; gap: 0.75rem;">
+                        <button type="submit" class="nv-btn nv-btn-primary lg" th:disabled="${!canAfford}" style="width: 100%; justify-content: center;">Confirm redemption</button>
+                        <a th:href="@{/rewards}" class="nv-btn nv-btn-ghost" style="width: 100%; justify-content: center;">Cancel</a>
+                    </form>
+                </section>
+            </div>
+        </main>
+    </div>
+</div>
+</body>
+</html>

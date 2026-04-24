@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${isCreate} ? 'Create Challenge' : 'Edit Challenge')}"></head>
+<body>
+<div class="nv-app-shell">
+    <div th:replace="~{fragments/layout :: adminSidebar}"></div>
+
+    <div class="nv-main">
+        <div th:replace="~{fragments/layout :: adminTopbar(${isCreate} ? 'Create Challenge' : 'Edit Challenge', 'Typed focus-based challenge rules only. No manual student completion controls.')}"></div>
+
+        <main class="nv-page">
+            <div th:replace="~{fragments/flash :: messages}"></div>
+
+            <section class="nv-page-header">
+                <div class="nv-page-header__copy">
+                    <p class="nv-kicker">Gamification admin</p>
+                    <h2 th:text="${isCreate} ? 'New challenge definition' : 'Edit challenge definition'">Challenge form</h2>
+                    <p>Challenges are evaluated automatically from focus logs. Configure rule windows and thresholds explicitly.</p>
+                </div>
+                <div class="nv-section-actions">
+                    <a th:href="@{/admin/challenges}" class="nv-btn nv-btn-secondary">Back to challenges</a>
+                </div>
+            </section>
+
+            <section class="nv-card" style="max-width: 960px;">
+                <form th:action="${isCreate} ? @{/admin/challenges} : @{/admin/challenges/{id}(id=${challengeId})}"
+                      th:object="${challengeForm}"
+                      method="post"
+                      class="nv-form-grid"
+                      style="display: grid; gap: 1.25rem;">
+
+                    <div class="nv-form-row" style="display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));">
+                        <label class="nv-field">
+                            <span>Title</span>
+                            <input class="nv-input" type="text" th:field="*{title}" placeholder="Focused Minutes Sprint">
+                            <small class="nv-field__error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}">Title error</small>
+                        </label>
+
+                        <label class="nv-field">
+                            <span>Challenge type</span>
+                            <select class="nv-input" th:field="*{challengeType}">
+                                <option th:each="type : ${challengeTypes}" th:value="${type}" th:text="${type}"></option>
+                            </select>
+                            <small class="nv-field__error" th:if="${#fields.hasErrors('challengeType')}" th:errors="*{challengeType}">Type error</small>
+                        </label>
+                    </div>
+
+                    <label class="nv-field">
+                        <span>Description</span>
+                        <textarea class="nv-input" th:field="*{description}" rows="3" placeholder="Explain what the student needs to do to earn this reward."></textarea>
+                    </label>
+
+                    <div class="nv-form-row" style="display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
+                        <label class="nv-field">
+                            <span>Primary target value</span>
+                            <input class="nv-input" type="number" min="1" th:field="*{targetValue}">
+                            <small class="nv-text-muted">Fallback target for progress display and rule defaults.</small>
+                            <small class="nv-field__error" th:if="${#fields.hasErrors('targetValue')}" th:errors="*{targetValue}">Target error</small>
+                        </label>
+
+                        <label class="nv-field">
+                            <span>Points reward</span>
+                            <input class="nv-input" type="number" min="1" th:field="*{pointsReward}">
+                            <small class="nv-field__error" th:if="${#fields.hasErrors('pointsReward')}" th:errors="*{pointsReward}">Points error</small>
+                        </label>
+
+                        <label class="nv-field">
+                            <span>Window days</span>
+                            <input class="nv-input" type="number" min="1" th:field="*{windowDays}">
+                            <small class="nv-field__error" th:if="${#fields.hasErrors('windowDays')}" th:errors="*{windowDays}">Window error</small>
+                        </label>
+                    </div>
+
+                    <div class="nv-form-row" style="display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
+                        <label class="nv-field">
+                            <span>Starts at</span>
+                            <input class="nv-input" type="datetime-local" th:field="*{startsAt}">
+                        </label>
+
+                        <label class="nv-field">
+                            <span>Ends at</span>
+                            <input class="nv-input" type="datetime-local" th:field="*{endsAt}">
+                            <small class="nv-field__error" th:if="${#fields.hasErrors('endsAt')}" th:errors="*{endsAt}">End date error</small>
+                        </label>
+                    </div>
+
+                    <div class="nv-form-row" style="display: flex; gap: 1.5rem; flex-wrap: wrap;">
+                        <label class="nv-checkbox" style="display: inline-flex; gap: 0.6rem; align-items: center;">
+                            <input type="checkbox" th:field="*{active}">
+                            <span>Active challenge</span>
+                        </label>
+                        <label class="nv-checkbox" style="display: inline-flex; gap: 0.6rem; align-items: center;">
+                            <input type="checkbox" th:field="*{repeatable}">
+                            <span>Repeatable challenge</span>
+                        </label>
+                    </div>
+
+                    <section class="nv-section" style="margin-top: 0.5rem;">
+                        <div class="nv-page-header">
+                            <div class="nv-page-header__copy">
+                                <h3>Rule parameters</h3>
+                                <p>Fill only the values relevant to the selected type. Unsupported combinations are rejected server-side.</p>
+                            </div>
+                        </div>
+
+                        <div class="nv-form-row" style="display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
+                            <label class="nv-field">
+                                <span>Target sessions</span>
+                                <input class="nv-input" type="number" min="1" th:field="*{targetSessions}">
+                                <small class="nv-text-muted">Used by <code>SESSIONS_COUNT</code>.</small>
+                                <small class="nv-field__error" th:if="${#fields.hasErrors('targetSessions')}" th:errors="*{targetSessions}">Sessions error</small>
+                            </label>
+
+                            <label class="nv-field">
+                                <span>Target minutes</span>
+                                <input class="nv-input" type="number" min="1" th:field="*{targetMinutes}">
+                                <small class="nv-text-muted">Used by <code>FOCUSED_MINUTES</code>.</small>
+                                <small class="nv-field__error" th:if="${#fields.hasErrors('targetMinutes')}" th:errors="*{targetMinutes}">Minutes error</small>
+                            </label>
+
+                            <label class="nv-field">
+                                <span>Target days</span>
+                                <input class="nv-input" type="number" min="1" th:field="*{targetDays}">
+                                <small class="nv-text-muted">Used by <code>CONSECUTIVE_DAYS</code>.</small>
+                                <small class="nv-field__error" th:if="${#fields.hasErrors('targetDays')}" th:errors="*{targetDays}">Days error</small>
+                            </label>
+                        </div>
+
+                        <div class="nv-form-row" style="display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin-top: 1rem;">
+                            <label class="nv-field">
+                                <span>Minutes per day</span>
+                                <input class="nv-input" type="number" min="1" th:field="*{minMinutesPerDay}">
+                                <small class="nv-text-muted">Used by <code>CONSECUTIVE_DAYS</code>.</small>
+                                <small class="nv-field__error" th:if="${#fields.hasErrors('minMinutesPerDay')}" th:errors="*{minMinutesPerDay}">Minutes/day error</small>
+                            </label>
+
+                            <label class="nv-field">
+                                <span>Minimum session minutes</span>
+                                <input class="nv-input" type="number" min="1" th:field="*{minSessionMinutes}">
+                                <small class="nv-text-muted">Used by <code>LONG_SESSION</code>.</small>
+                                <small class="nv-field__error" th:if="${#fields.hasErrors('minSessionMinutes')}" th:errors="*{minSessionMinutes}">Long session error</small>
+                            </label>
+
+                            <label class="nv-field">
+                                <span>Required count</span>
+                                <input class="nv-input" type="number" min="1" th:field="*{requiredCount}">
+                                <small class="nv-text-muted">Used by <code>LONG_SESSION</code> when more than one qualifying session is required.</small>
+                                <small class="nv-field__error" th:if="${#fields.hasErrors('requiredCount')}" th:errors="*{requiredCount}">Count error</small>
+                            </label>
+                        </div>
+
+                        <div class="nv-form-row" style="display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin-top: 1rem;">
+                            <label class="nv-field">
+                                <span>Minimum average engagement</span>
+                                <input class="nv-input" type="number" min="0" max="100" th:field="*{minAverageEngagement}">
+                                <small class="nv-text-muted">Used by <code>ENGAGEMENT_THRESHOLD</code>.</small>
+                                <small class="nv-field__error" th:if="${#fields.hasErrors('minAverageEngagement')}" th:errors="*{minAverageEngagement}">Engagement error</small>
+                            </label>
+
+                            <label class="nv-field">
+                                <span>Minimum sessions</span>
+                                <input class="nv-input" type="number" min="1" th:field="*{minSessions}">
+                                <small class="nv-text-muted">Used by <code>ENGAGEMENT_THRESHOLD</code>.</small>
+                                <small class="nv-field__error" th:if="${#fields.hasErrors('minSessions')}" th:errors="*{minSessions}">Min sessions error</small>
+                            </label>
+                        </div>
+                    </section>
+
+                    <div class="nv-section-actions">
+                        <button type="submit" class="nv-btn nv-btn-primary" th:text="${isCreate} ? 'Create challenge' : 'Save changes'">Save</button>
+                        <a th:href="@{/admin/challenges}" class="nv-btn nv-btn-secondary">Cancel</a>
+                    </div>
+                </form>
+            </section>
+        </main>
+    </div>
+</div>
+</body>
+</html>

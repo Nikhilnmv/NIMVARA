@@ -1,0 +1,43 @@
+.env
+.env.save
+
+# OS / IDE
+.DS_Store
+.idea/
+.vscode/
+**/.DS_Store
+
+# Backend build + runtime
+apps/backend/target/
+apps/backend/uploads/*
+!apps/backend/uploads/.gitkeep
+apps/backend/*cookies*.txt
+
+# AI service runtime
+services/ai-service/venv/
+services/ai-service/.venv/
+services/ai-service/.cache/
+services/ai-service/logs/*
+!services/ai-service/logs/.gitkeep
+services/ai-service/sessions/*
+!services/ai-service/sessions/.gitkeep
+services/ai-service/data/screenshots/*
+!services/ai-service/data/screenshots/.gitkeep
+
+# Frontend
+apps/frontend/node_modules/
+apps/frontend/dist/
+apps/frontend/.next/
+
+# Common patterns
+.cache/
+*.class
+*.pyc
+__pycache__/
+
+# Heavy Documentation and Temporary Files
+Final Documentation/
+System Diagrams/
+*.pdf
+nimvara_audit_report.md
+audit_implimentation_plan.md

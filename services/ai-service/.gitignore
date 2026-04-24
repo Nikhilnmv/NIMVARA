@@ -1,0 +1,25 @@
+venv/
+.env
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Logs
+logs/*.log
+
+# Data
+data/screenshots/*.png
+data/screenshots/*.jpg
+
+# Session exports
+sessions/
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store

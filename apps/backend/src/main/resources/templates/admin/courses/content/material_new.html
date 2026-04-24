@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body>
+<div class="nv-app-shell">
+    <div th:replace="~{fragments/layout :: adminSidebar}"></div>
+
+    <div class="nv-main">
+        <div th:replace="~{fragments/layout :: adminTopbar('Upload Material', 'Upload files attached to a lesson.')}"></div>
+
+        <main class="nv-page">
+            <section class="nv-page-header">
+                <div class="nv-page-header__copy">
+                    <p class="nv-kicker">Course content</p>
+                    <h2>Upload local material</h2>
+                    <p>Attach a PDF, image, or local video file directly to the lesson.</p>
+                </div>
+                <a th:href="@{/admin/courses/{id}(id=${course.id})}" class="nv-btn nv-btn-ghost">Cancel</a>
+            </section>
+
+            <div class="nv-card" style="max-width: 720px;">
+                <form th:action="@{/admin/courses/{cId}/lessons/{lId}/materials(cId=${course.id}, lId=${lessonId})}" method="post" th:object="${materialUploadForm}" enctype="multipart/form-data">
+
+                    <div class="nv-form-group">
+                        <label for="title" class="nv-label">Title <span class="nv-required">*</span></label>
+                        <input type="text" id="title" th:field="*{title}" class="nv-input"
+                               th:classappend="${#fields.hasErrors('title')} ? ' nv-input-error' : ''"
+                               placeholder="e.g. Slide Deck PDF" />
+                        <p th:if="${#fields.hasErrors('title')}" th:errors="*{title}" class="nv-field-error"></p>
+                    </div>
+
+                    <div class="nv-form-group">
+                        <label for="file" class="nv-label">Select File <span class="nv-required">*</span></label>
+                        <input type="file" id="file" name="file" class="nv-input" style="padding: 0.5rem;" required />
+                        <p th:if="${#fields.hasErrors('file')}" th:errors="*{file}" class="nv-field-error"></p>
+                    </div>
+
+                    <div class="nv-form-group">
+                        <label for="description" class="nv-label">Description (Optional)</label>
+                        <textarea id="description" th:field="*{description}" class="nv-textarea" rows="2"
+                                  placeholder="What is this file?"></textarea>
+                        <p th:if="${#fields.hasErrors('description')}" th:errors="*{description}" class="nv-field-error"></p>
+                    </div>
+
+                    <div class="nv-form-actions">
+                        <button type="submit" class="nv-btn nv-btn-success">Upload</button>
+                        <a th:href="@{/admin/courses/{id}(id=${course.id})}" class="nv-btn nv-btn-ghost">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </main>
+    </div>
+</div>
+</body>
+</html>

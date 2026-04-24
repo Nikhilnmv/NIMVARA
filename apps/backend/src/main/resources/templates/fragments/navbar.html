@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+
+<nav th:fragment="navbar" class="navbar">
+    <div class="navbar-container">
+        <div th:replace="~{fragments/layout :: brandLink('/', 'Adaptive Learning', 'navbar-brand')}"></div>
+
+        <div class="navbar-links">
+            <a th:href="@{/}" class="nav-link">Home</a>
+            <a sec:authorize="isAuthenticated()" th:href="@{/dashboard}" class="nav-link">Dashboard</a>
+            <a sec:authorize="isAuthenticated()" th:href="@{/boards}" class="nav-link">Boards</a>
+            <a sec:authorize="isAuthenticated()" th:href="@{/rewards}" class="nav-link">Rewards</a>
+            <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin}" class="nav-link nav-link-admin">Admin</a>
+        </div>
+
+        <div class="navbar-auth">
+            <span sec:authorize="isAnonymous()">
+                <a th:href="@{/login}" class="btn btn-secondary btn-sm">Sign In</a>
+                <a th:href="@{/signup}" class="btn btn-primary btn-sm">Sign Up</a>
+            </span>
+            <span sec:authorize="isAuthenticated()">
+                <span class="user-greeting" sec:authentication="name">User</span>
+                <form th:action="@{/logout}" method="post" style="display:inline;">
+                    <button type="submit" class="btn btn-secondary btn-sm">Logout</button>
+                </form>
+            </span>
+        </div>
+    </div>
+</nav>
+
+</body>
+</html>

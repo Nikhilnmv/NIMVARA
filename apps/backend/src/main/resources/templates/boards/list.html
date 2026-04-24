@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body>
+<div class="nv-app-shell">
+    <div th:replace="~{fragments/layout :: appSidebar}"></div>
+
+    <div class="nv-main">
+        <div th:replace="~{fragments/layout :: appTopbar(${pageTitle}, 'Your private study modules for notes, references, tasks, and progress.')}"></div>
+
+        <main class="nv-page">
+            <div th:replace="~{fragments/flash :: messages}"></div>
+
+            <section class="nv-page-header nv-page-header--split">
+                <div class="nv-page-header__copy">
+                    <p class="nv-kicker">Workspace index</p>
+                    <h2>Modules</h2>
+                    <p>Keep every subject or project inside a focused knowledge workspace instead of scattering notes and tasks across the app.</p>
+                </div>
+                <div class="nv-module-toolbar">
+                    <label class="nv-field nv-module-search" for="moduleSearch">
+                        <span class="nv-label">Search modules</span>
+                        <input id="moduleSearch" type="search" class="nv-input" placeholder="Search by title or description" data-module-search>
+                    </label>
+                    <a th:href="@{/boards/new}" class="nv-btn nv-btn-primary">Create module</a>
+                </div>
+            </section>
+
+            <div th:if="${#lists.isEmpty(boards)}" class="nv-card nv-empty nv-empty--large">
+                <strong>No modules yet</strong>
+                Create your first module to centralize notes, references, and study tasks in one place.
+            </div>
+
+            <div th:unless="${#lists.isEmpty(boards)}" class="nv-module-grid">
+                <article th:each="board : ${boards}"
+                         class="nv-card nv-module-card"
+                         data-module-card
+                         th:attr="data-filter-text=${board.title + ' ' + (board.description != null ? board.description : '')}">
+                    <div class="nv-module-card__header">
+                        <div>
+                            <p class="nv-kicker">Module</p>
+                            <h3 class="nv-module-card__title" th:text="${board.title}">Module Title</h3>
+                        </div>
+                        <span class="nv-badge"
+                              th:classappend="${board.pendingTasks > 0 ? ' nv-badge-warning' : ' nv-badge-success'}"
+                              th:text="${board.pendingTasks > 0 ? board.pendingTasks + ' pending' : 'On track'}">On track</span>
+                    </div>
+
+                    <p class="nv-module-card__desc"
+                       th:text="${board.description != null and !#strings.isEmpty(board.description) ? board.description : 'No description added yet. Use this module as the home for your study material and progress.'}">
+                        Description
+                    </p>
+
+                    <div class="nv-module-card__metrics">
+                        <div class="nv-module-card__metric">
+                            <strong th:text="${board.noteCount}">0</strong>
+                            <span>Notes</span>
+                        </div>
+                        <div class="nv-module-card__metric">
+                            <strong th:text="${board.fileCount}">0</strong>
+                            <span>Files</span>
+                        </div>
+                        <div class="nv-module-card__metric">
+                            <strong th:text="${board.pendingTasks}">0</strong>
+                            <span>Open tasks</span>
+                        </div>
+                    </div>
+
+                    <div class="nv-module-card__progress">
+                        <div class="nv-inline-meta">
+                            <span th:text="|${board.completedTasks}/${board.totalTasks} tasks complete|">0/0 tasks complete</span>
+                            <span th:text="|${board.completionPercent}% complete|">0% complete</span>
+                        </div>
+                        <div class="nv-progress">
+                            <span th:style="|width:${board.completionPercent}%|"></span>
+                        </div>
+                    </div>
+
+                    <div class="nv-module-card__footer">
+                        <div class="nv-inline-meta">
+                            <span th:text="${board.updatedAt != null ? 'Updated ' + #temporals.format(board.updatedAt, 'MMM dd, yyyy') : 'Updated recently'}">Updated date</span>
+                            <span th:text="${board.createdAt != null ? 'Created ' + #temporals.format(board.createdAt, 'MMM dd, yyyy') : 'Created recently'}">Created date</span>
+                        </div>
+                        <a th:href="@{/boards/{id}(id=${board.id})}" class="nv-btn nv-btn-secondary">Open module</a>
+                    </div>
+                </article>
+            </div>
+
+            <div class="nv-card nv-empty" data-module-search-empty hidden>
+                <strong>No modules match that search</strong>
+                Try a different title or clear the search to see every module again.
+            </div>
+        </main>
+    </div>
+</div>
+</body>
+</html>

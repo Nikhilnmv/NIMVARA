@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body>
+<div class="nv-app-shell">
+    <div th:replace="~{fragments/layout :: adminSidebar}"></div>
+
+    <div class="nv-main">
+        <div th:replace="~{fragments/layout :: adminTopbar('Add Lesson', 'Create a new lesson inside the section.')}"></div>
+
+        <main class="nv-page">
+            <section class="nv-page-header">
+                <div class="nv-page-header__copy">
+                    <p class="nv-kicker">Course content</p>
+                    <h2>Add new lesson</h2>
+                    <p>Sub-units within a section. You can attach files and assignments to lessons later.</p>
+                </div>
+                <a th:href="@{/admin/courses/{id}(id=${course.id})}" class="nv-btn nv-btn-ghost">Cancel</a>
+            </section>
+
+            <div class="nv-card" style="max-width: 720px;">
+                <form th:action="@{/admin/courses/{cId}/sections/{sId}/lessons(cId=${course.id}, sId=${sectionId})}" method="post" th:object="${lessonForm}">
+
+                    <div class="nv-form-group">
+                        <label for="title" class="nv-label">Lesson Title <span class="nv-required">*</span></label>
+                        <input type="text" id="title" th:field="*{title}" class="nv-input"
+                               th:classappend="${#fields.hasErrors('title')} ? ' nv-input-error' : ''"
+                               placeholder="e.g. Lesson 1.1: Environment Setup" />
+                        <p th:if="${#fields.hasErrors('title')}" th:errors="*{title}" class="nv-field-error"></p>
+                    </div>
+
+                    <div class="nv-form-group">
+                        <label for="description" class="nv-label">Description (Optional)</label>
+                        <textarea id="description" th:field="*{description}" class="nv-textarea" rows="3"
+                                  placeholder="Summary of this lesson..."></textarea>
+                        <p th:if="${#fields.hasErrors('description')}" th:errors="*{description}" class="nv-field-error"></p>
+                    </div>
+
+                    <div class="nv-form-group">
+                        <label for="estimatedMinutes" class="nv-label">Estimated Length (minutes, optional)</label>
+                        <input type="number" id="estimatedMinutes" th:field="*{estimatedMinutes}" class="nv-input" min="1" placeholder="15" />
+                        <p th:if="${#fields.hasErrors('estimatedMinutes')}" th:errors="*{estimatedMinutes}" class="nv-field-error"></p>
+                    </div>
+
+                    <div class="nv-form-actions">
+                        <button type="submit" class="nv-btn nv-btn-success">Create lesson</button>
+                        <a th:href="@{/admin/courses/{id}(id=${course.id})}" class="nv-btn nv-btn-ghost">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </main>
+    </div>
+</div>
+</body>
+</html>

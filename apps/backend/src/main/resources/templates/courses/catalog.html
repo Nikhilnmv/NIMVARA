@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body>
+<div class="nv-app-shell">
+    <div th:replace="~{fragments/layout :: appSidebar}"></div>
+
+    <div class="nv-main">
+        <div th:replace="~{fragments/layout :: appTopbar('Courses', 'Browse and enroll in available courses.')}"></div>
+
+        <main class="nv-page">
+            <div th:replace="~{fragments/flash :: messages}"></div>
+
+            <section class="nv-page-header" style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 1rem;">
+                <div class="nv-page-header__copy" style="margin: 0;">
+                    <p class="nv-kicker">Learning</p>
+                    <h2>Course Catalog</h2>
+                    <p>Explore published courses and continue your enrolled curriculum.</p>
+                </div>
+                
+                <!-- Client side filter -->
+                <div th:if="${!#lists.isEmpty(courses)}" class="nv-inline-meta" style="background: var(--nv-bg-surface); padding: 0.25rem; border-radius: 999px; border: 1px solid var(--nv-border-color);">
+                    <button class="nv-btn btn-sm nv-filter-btn active" data-filter="all" style="background: var(--nv-color-primary); color: #fff; border-radius: 999px;">All Courses</button>
+                    <button class="nv-btn nv-btn-ghost btn-sm nv-filter-btn" data-filter="enrolled" style="border-radius: 999px;">Enrolled</button>
+                    <button class="nv-btn nv-btn-ghost btn-sm nv-filter-btn" data-filter="available" style="border-radius: 999px;">Available</button>
+                </div>
+            </section>
+
+            <section th:if="${#lists.isEmpty(courses)}" class="nv-empty" style="margin-top: 2rem;">
+                <strong>No courses published yet</strong>
+                Check back later for new learning material.
+            </section>
+
+            <section th:if="${!#lists.isEmpty(courses)}" class="nv-course-catalog" id="courseCatalogGrid" style="margin-top: 2rem;">
+                <article th:each="c : ${courses}" class="nv-card nv-course-card" th:attr="data-status=${c.enrolled ? 'enrolled' : 'available'}" style="display: flex; flex-direction: column;">
+                    <div class="nv-course-card__body" style="flex: 1; display: flex; flex-direction: column; padding: 1.5rem;">
+                        <div class="nv-course-card__header" style="margin-bottom: 0.75rem;">
+                            <h3 th:text="${c.title}" style="font-size: 1.15rem; line-height: 1.4;">Course Title</h3>
+                            <span th:if="${c.enrolled}" class="nv-badge nv-badge-success" style="font-size: 0.7rem; padding: 0.25rem 0.5rem;">Enrolled</span>
+                        </div>
+                        <p th:text="${c.shortDescription}" class="nv-course-card__desc" style="opacity: 0.8; flex: 1; margin-bottom: 1.5rem;">A short description of the course.</p>
+                        
+                        <div class="nv-task-meta" style="margin-bottom: 1rem; flex-wrap: wrap; gap: 0.75rem;">
+                            <span style="display: flex; align-items: center; gap: 0.25rem;">
+                                <span class="material-symbols-outlined" style="font-size: 1.1rem; color: #fbbf24;" th:if="${c.avgRating > 0}">star</span>
+                                <span class="material-symbols-outlined" style="font-size: 1.1rem; color: var(--nv-text-muted);" th:if="${c.avgRating == 0}">star</span>
+                                <span th:if="${c.avgRating > 0}" th:text="|${#numbers.formatDecimal(c.avgRating, 1, 1)}|">4.5</span>
+                                <span th:if="${c.avgRating == 0}" style="color: var(--nv-text-muted);">New</span>
+                            </span>
+                            <span>&bull;</span>
+                            <span style="display: flex; align-items: center; gap: 0.25rem;">
+                                <span class="material-symbols-outlined" style="font-size: 1.1rem;">group</span>
+                                <span th:text="${c.enrollmentCount}">0</span>
+                            </span>
+                        </div>
+                        
+                        <!-- Mini progress bar for enrolled courses -->
+                        <div th:if="${c.enrolled}">
+                            <div style="display: flex; justify-content: space-between; font-size: 0.8rem; font-weight: 500; margin-bottom: 0.35rem; color: var(--nv-text-primary);">
+                                <span>Progress</span>
+                                <span th:text="|${#numbers.formatDecimal(c.progressPercent, 1, 1)}%|">0%</span>
+                            </div>
+                            <div class="nv-progress-bar nv-progress-bar--sm" style="height: 0.4rem; border-radius: 999px;">
+                                <div class="nv-progress-bar__fill" th:style="|width: ${c.progressPercent}%; background: var(--nv-color-primary); border-radius: 999px;|"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div style="padding: 1rem 1.5rem; border-top: 1px solid var(--nv-border-color); background: var(--nv-bg-surface-elevated);">
+                        <a th:href="@{/courses/{id}(id=${c.id})}" class="nv-btn btn-sm" th:classappend="${c.enrolled ? 'nv-btn-secondary' : 'nv-btn-primary'}" style="width: 100%; justify-content: center;">
+                            <span th:text="${c.enrolled ? 'Continue Learning' : 'View Course details'}">View Course</span>
+                        </a>
+                    </div>
+                </article>
+            </section>
+            
+            <script th:if="${!#lists.isEmpty(courses)}">
+                document.addEventListener('DOMContentLoaded', function() {
+                    const buttons = document.querySelectorAll('.nv-filter-btn');
+                    const cards = document.querySelectorAll('#courseCatalogGrid .nv-course-card');
+                    
+                    buttons.forEach(btn => {
+                        btn.addEventListener('click', () => {
+                            buttons.forEach(b => {
+                                b.classList.remove('active');
+                                b.style.background = 'transparent';
+                                b.style.color = 'inherit';
+                                b.classList.add('nv-btn-ghost');
+                            });
+                            btn.classList.add('active');
+                            btn.classList.remove('nv-btn-ghost');
+                            btn.style.background = 'var(--nv-color-primary)';
+                            btn.style.color = '#fff';
+                            
+                            const filter = btn.dataset.filter;
+                            
+                            cards.forEach(card => {
+                                if (filter === 'all' || card.dataset.status === filter) {
+                                    card.style.display = 'flex';
+                                } else {
+                                    card.style.display = 'none';
+                                }
+                            });
+                        });
+                    });
+                });
+            </script>
+        </main>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Verify Parent Email')}"></head>
+<body>
+<div class="nv-auth-shell">
+    <section class="nv-auth-showcase">
+        <div class="nv-auth-showcase__card">
+            <p class="nv-kicker" style="color: rgba(255,255,255,0.72);">Verification Step</p>
+            <h1>Please provide the guardian authorization code.</h1>
+            <p>We've securely delivered a 6-digit verification code to the guardian's email address.</p>
+        </div>
+
+        <div class="nv-auth-showcase__card">
+            <strong>Nearly complete</strong>
+            <p>Once the code is verified, the student workspace will be instantly unlocked and ready for focus.</p>
+        </div>
+    </section>
+
+    <main class="nv-auth-panel">
+        <div class="nv-auth-panel__inner">
+            <div class="nv-auth-header">
+                <div th:replace="~{fragments/layout :: brandLink('/', 'Verification', '')}"></div>
+
+            </div>
+
+            <section class="nv-card nv-auth-card">
+                <div class="nv-auth-header__copy">
+                    <h2>Verify parent email</h2>
+                    <p>Enter the six-digit verification code to continue.</p>
+                </div>
+
+                <div th:replace="~{fragments/flash :: messages}"></div>
+
+                <div th:if="${parentEmail != null}" class="nv-alert nv-alert-success">
+                    Verification code sent to <strong th:text="${parentEmail}">parent@example.com</strong>.
+                </div>
+
+                <form th:action="@{/consent/verify}" method="post" class="nv-section">
+                    <div class="nv-field" data-code-group>
+                        <label class="nv-label" for="code-hidden">Verification code</label>
+                        <input class="nv-hidden-input" type="hidden" id="code-hidden" name="code">
+                        <div class="nv-code-grid">
+                            <input class="nv-input nv-code-box" type="text" maxlength="1" inputmode="numeric" data-code-input aria-label="Digit 1">
+                            <input class="nv-input nv-code-box" type="text" maxlength="1" inputmode="numeric" data-code-input aria-label="Digit 2">
+                            <input class="nv-input nv-code-box" type="text" maxlength="1" inputmode="numeric" data-code-input aria-label="Digit 3">
+                            <input class="nv-input nv-code-box" type="text" maxlength="1" inputmode="numeric" data-code-input aria-label="Digit 4">
+                            <input class="nv-input nv-code-box" type="text" maxlength="1" inputmode="numeric" data-code-input aria-label="Digit 5">
+                            <input class="nv-input nv-code-box" type="text" maxlength="1" inputmode="numeric" data-code-input aria-label="Digit 6">
+                        </div>
+                        <p class="nv-help">Code expires in 15 minutes. You can paste the full code at once.</p>
+                    </div>
+
+                    <button type="submit" class="nv-btn nv-btn-primary nv-btn-block">Verify and continue</button>
+                </form>
+
+                <p class="nv-auth-footer">
+                    Didn’t receive it?
+                    <a th:href="@{/consent}">Request a new code</a>
+                </p>
+            </section>
+        </div>
+    </main>
+</div>
+</body>
+</html>

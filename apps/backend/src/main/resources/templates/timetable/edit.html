@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body>
+<div class="nv-app-shell">
+    <div th:replace="~{fragments/layout :: appSidebar}"></div>
+
+    <div class="nv-main">
+        <div th:replace="~{fragments/layout :: appTopbar('Edit Timetable Entry', '')}"></div>
+
+        <main class="nv-page">
+            <div th:replace="~{fragments/flash :: messages}"></div>
+
+            <div class="nv-breadcrumbs">
+                <a th:href="@{/timetable}">Timetable</a>
+                <span class="material-symbols-outlined">chevron_right</span>
+                <span th:text="${entry.title}">Edit Entry</span>
+            </div>
+
+            <div class="nv-confirm-shell">
+                <section class="nv-card nv-confirm-card">
+                    <div class="nv-page-header__copy">
+                        <p class="nv-kicker">Schedule</p>
+                        <h2>Update schedule details</h2>
+                        <p>Modify your study block or class timing.</p>
+                    </div>
+
+                    <form th:action="@{/timetable/{id}(id=${entryId})}" method="post" th:object="${entry}" class="nv-section">
+                        <div class="nv-field">
+                            <label class="nv-label" for="title">Title</label>
+                            <input class="nv-input" id="title" type="text" th:field="*{title}" required>
+                            <div class="nv-error-text" th:if="${#fields.hasErrors('title')}" th:errors="*{title}">Error</div>
+                        </div>
+
+                        <div class="nv-field">
+                            <label class="nv-label" for="description">Location or Details</label>
+                            <textarea class="nv-textarea" id="description" th:field="*{description}"></textarea>
+                            <div class="nv-error-text" th:if="${#fields.hasErrors('description')}" th:errors="*{description}">Error</div>
+                        </div>
+
+                        <div class="nv-split-form" style="grid-template-columns: 1fr 1fr;">
+                            <div class="nv-field">
+                                <label class="nv-label" for="startAt">Starts At</label>
+                                <input class="nv-input" id="startAt" type="datetime-local" th:field="*{startAt}" required>
+                                <div class="nv-error-text" th:if="${#fields.hasErrors('startAt')}" th:errors="*{startAt}">Error</div>
+                            </div>
+                            <div class="nv-field">
+                                <label class="nv-label" for="endAt">Ends At</label>
+                                <input class="nv-input" id="endAt" type="datetime-local" th:field="*{endAt}" required>
+                                <div class="nv-error-text" th:if="${#fields.hasErrors('endAt')}" th:errors="*{endAt}">Error</div>
+                            </div>
+                        </div>
+
+                        <div class="nv-field">
+                            <label class="nv-label" for="entryType">Type</label>
+                            <select class="nv-select" id="entryType" th:field="*{entryType}">
+                                <option th:each="type : ${entryTypes}" th:value="${type}" th:text="${type}"></option>
+                            </select>
+                        </div>
+
+                        <div class="nv-form-actions" style="margin-top: 1rem;">
+                            <button type="submit" class="nv-btn nv-btn-primary">Save Changes</button>
+                            <a th:href="@{/timetable}" class="nv-btn nv-btn-ghost">Cancel</a>
+                        </div>
+                    </form>
+                </section>
+            </div>
+        </main>
+    </div>
+</div>
+</body>
+</html>

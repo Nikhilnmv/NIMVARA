@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body>
+<div class="nv-app-shell">
+    <div th:replace="~{fragments/layout :: appSidebar}"></div>
+
+    <div class="nv-main">
+        <div th:replace="~{fragments/layout :: appTopbar('Account Settings', 'Manage your profile, security, and preferences')}"></div>
+
+        <main class="nv-page">
+            <div th:replace="~{fragments/flash :: messages}"></div>
+
+            <div style="max-width: 780px; margin: 0 auto; display: flex; flex-direction: column; gap: 2rem;">
+
+                <!-- ─── Profile Identity Card ─── -->
+                <section class="nv-card" style="padding: 2rem; border-top: 4px solid var(--nv-color-primary);">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; border-bottom: 1px solid var(--nv-border-color); padding-bottom: 1rem;">
+                        <div style="display: flex; align-items: center; gap: 0.75rem;">
+                            <span class="material-symbols-outlined" style="font-size: 1.4rem; color: var(--nv-color-primary);">person</span>
+                            <h3 style="margin: 0; font-size: 1.15rem; color: var(--nv-text-primary);">Profile</h3>
+                        </div>
+                        <span class="nv-badge nv-badge-primary" th:text="${user.role}" style="text-transform: capitalize;">STUDENT</span>
+                    </div>
+
+                    <!-- Inline success / error for profile -->
+                    <div th:if="${successProfile}" style="background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.3); color: #10b981; padding: 0.75rem 1rem; border-radius: 8px; margin-bottom: 1.25rem; font-size: 0.95rem; display: flex; align-items: center; gap: 0.5rem;">
+                        <span class="material-symbols-outlined" style="font-size: 1.2rem;">check_circle</span>
+                        <span th:text="${successProfile}">Saved</span>
+                    </div>
+                    <div th:if="${errorProfile}" style="background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.3); color: #ef4444; padding: 0.75rem 1rem; border-radius: 8px; margin-bottom: 1.25rem; font-size: 0.95rem; display: flex; align-items: center; gap: 0.5rem;">
+                        <span class="material-symbols-outlined" style="font-size: 1.2rem;">error</span>
+                        <span th:text="${errorProfile}">Error</span>
+                    </div>
+
+                    <div style="display: flex; gap: 2rem; align-items: flex-start;">
+                        <!-- Avatar -->
+                        <div style="flex-shrink: 0; text-align: center;">
+                            <div style="width: 96px; height: 96px; border-radius: 50%; background: linear-gradient(135deg, var(--nv-color-primary), #8b5cf6); display: flex; align-items: center; justify-content: center; color: white; font-size: 2.2rem; font-weight: 700; letter-spacing: 1px;"
+                                 th:text="${user.name != null && !user.name.isEmpty() ? user.name.substring(0, 1).toUpperCase() : '?'}">N</div>
+                            <p style="margin: 0.75rem 0 0 0; font-size: 0.8rem; color: var(--nv-text-muted);" th:text="'Member since ' + ${memberSince}">Member since Apr 2026</p>
+                        </div>
+
+                        <!-- Profile form -->
+                        <form th:action="@{/account/update-profile}" method="post" style="flex-grow: 1; display: flex; flex-direction: column; gap: 1.15rem;">
+                            <div class="nv-form-group" style="margin: 0;">
+                                <label class="nv-label" for="name">Display Name</label>
+                                <input type="text" id="name" name="name" class="nv-input" th:value="${user.name}" placeholder="Your display name" required maxlength="100"/>
+                                <small style="display: block; margin-top: 0.3rem; color: var(--nv-text-muted);">This is how you appear across the platform.</small>
+                            </div>
+                            <div class="nv-form-group" style="margin: 0;">
+                                <label class="nv-label" for="email">Email Address</label>
+                                <input type="email" id="email" class="nv-input" th:value="${user.email}" disabled style="opacity: 0.6; cursor: not-allowed;" />
+                                <small style="display: block; margin-top: 0.3rem; color: var(--nv-text-muted);">Email is locked to your login identity and cannot be changed.</small>
+                            </div>
+                            <div style="display: flex; gap: 1rem; align-items: center; margin-top: 0.25rem;">
+                                <button type="submit" class="nv-btn nv-btn-primary">Save Changes</button>
+                            </div>
+                        </form>
+                    </div>
+                </section>
+
+                <!-- ─── Security Card ─── -->
+                <section class="nv-card" style="padding: 2rem; border-top: 4px solid #8b5cf6;">
+                    <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1.5rem; border-bottom: 1px solid var(--nv-border-color); padding-bottom: 1rem;">
+                        <span class="material-symbols-outlined" style="font-size: 1.4rem; color: #8b5cf6;">lock</span>
+                        <h3 style="margin: 0; font-size: 1.15rem; color: var(--nv-text-primary);">Security</h3>
+                    </div>
+
+                    <!-- Inline success / error for password -->
+                    <div th:if="${successPassword}" style="background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.3); color: #10b981; padding: 0.75rem 1rem; border-radius: 8px; margin-bottom: 1.25rem; font-size: 0.95rem; display: flex; align-items: center; gap: 0.5rem;">
+                        <span class="material-symbols-outlined" style="font-size: 1.2rem;">check_circle</span>
+                        <span th:text="${successPassword}">Saved</span>
+                    </div>
+                    <div th:if="${errorPassword}" style="background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.3); color: #ef4444; padding: 0.75rem 1rem; border-radius: 8px; margin-bottom: 1.25rem; font-size: 0.95rem; display: flex; align-items: center; gap: 0.5rem;">
+                        <span class="material-symbols-outlined" style="font-size: 1.2rem;">error</span>
+                        <span th:text="${errorPassword}">Error</span>
+                    </div>
+
+                    <form th:action="@{/account/change-password}" method="post" style="max-width: 460px; display: flex; flex-direction: column; gap: 1.15rem;">
+                        <div class="nv-form-group" style="margin: 0;">
+                            <label class="nv-label" for="currentPassword">Current Password</label>
+                            <input type="password" id="currentPassword" name="currentPassword" class="nv-input" placeholder="Enter your current password" required/>
+                        </div>
+                        <div class="nv-form-group" style="margin: 0;">
+                            <label class="nv-label" for="newPassword">New Password</label>
+                            <input type="password" id="newPassword" name="newPassword" class="nv-input" placeholder="Minimum 8 characters" required minlength="8"/>
+                        </div>
+                        <div class="nv-form-group" style="margin: 0;">
+                            <label class="nv-label" for="confirmPassword">Confirm New Password</label>
+                            <input type="password" id="confirmPassword" name="confirmPassword" class="nv-input" placeholder="Re-enter new password" required minlength="8"/>
+                        </div>
+                        <div style="margin-top: 0.25rem;">
+                            <button type="submit" class="nv-btn nv-btn-secondary">
+                                <span class="material-symbols-outlined" style="font-size: 1.1rem;">lock_reset</span>
+                                <span>Update Password</span>
+                            </button>
+                        </div>
+                    </form>
+                </section>
+
+                <!-- ─── Account Information Card ─── -->
+                <section class="nv-card" style="padding: 2rem; border-top: 4px solid var(--nv-success);">
+                    <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1.5rem; border-bottom: 1px solid var(--nv-border-color); padding-bottom: 1rem;">
+                        <span class="material-symbols-outlined" style="font-size: 1.4rem; color: var(--nv-success);">info</span>
+                        <h3 style="margin: 0; font-size: 1.15rem; color: var(--nv-text-primary);">Account Information</h3>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                        <div>
+                            <p style="margin: 0 0 0.25rem 0; font-size: 0.85rem; color: var(--nv-text-muted); text-transform: uppercase; letter-spacing: 0.5px;">Email Verification</p>
+                            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                <span th:if="${user.emailVerified}" class="nv-badge nv-badge-success">Verified</span>
+                                <span th:unless="${user.emailVerified}" class="nv-badge nv-badge-warning">Pending</span>
+                            </div>
+                        </div>
+                        <div>
+                            <p style="margin: 0 0 0.25rem 0; font-size: 0.85rem; color: var(--nv-text-muted); text-transform: uppercase; letter-spacing: 0.5px;">Account Role</p>
+                            <span class="nv-badge nv-badge-primary" th:text="${#strings.capitalize(#strings.toLowerCase(user.role.name()))}">Student</span>
+                        </div>
+                        <div>
+                            <p style="margin: 0 0 0.25rem 0; font-size: 0.85rem; color: var(--nv-text-muted); text-transform: uppercase; letter-spacing: 0.5px;">Points Balance</p>
+                            <p style="margin: 0; font-size: 1.25rem; font-weight: 700; color: var(--nv-text-primary);" th:text="${user.pointsBalance + ' pts'}">0 pts</p>
+                        </div>
+                        <div>
+                            <p style="margin: 0 0 0.25rem 0; font-size: 0.85rem; color: var(--nv-text-muted); text-transform: uppercase; letter-spacing: 0.5px;">Account Created</p>
+                            <p style="margin: 0; color: var(--nv-text-primary);" th:text="${user.createdAt != null ? #temporals.format(user.createdAt, 'MMMM dd, yyyy') : 'Unknown'}">April 14, 2026</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ─── Danger Zone Card ─── -->
+                <section class="nv-card" style="padding: 2rem; border-top: 4px solid var(--nv-danger);">
+                    <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1.5rem; border-bottom: 1px solid rgba(239, 68, 68, 0.2); padding-bottom: 1rem;">
+                        <span class="material-symbols-outlined" style="font-size: 1.4rem; color: var(--nv-danger);">warning</span>
+                        <h3 style="margin: 0; font-size: 1.15rem; color: var(--nv-danger);">Danger Zone</h3>
+                    </div>
+
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <strong style="display: block; color: var(--nv-text-primary);">Sign Out of All Sessions</strong>
+                            <p style="margin: 0.25rem 0 0 0; font-size: 0.9rem; color: var(--nv-text-muted);">This will log you out everywhere and redirect you to the login page.</p>
+                        </div>
+                        <form th:action="@{/logout}" method="post">
+                            <button type="submit" class="nv-btn" style="background: rgba(239, 68, 68, 0.1); color: var(--nv-danger); border: 1px solid rgba(239, 68, 68, 0.3);">
+                                <span class="material-symbols-outlined" style="font-size: 1.1rem;">logout</span>
+                                <span>Sign Out</span>
+                            </button>
+                        </form>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+</div>
+</body>
+</html>

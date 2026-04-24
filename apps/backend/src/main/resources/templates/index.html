@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head(${title})}"></head>
+<body>
+<div class="nv-public-shell">
+    <div th:replace="~{fragments/layout :: publicNav}"></div>
+
+    <main class="nv-hero">
+        <section class="nv-card nv-hero__content">
+            <p class="nv-kicker">Nimvara Learning</p>
+            <h1 class="nv-title">Master your focus. Build momentum that shows.</h1>
+            <p class="nv-subtitle">
+                An intelligent adaptive platform designed for guided study boards, deep focus tracking, and reward-based learning.
+            </p>
+
+            <div class="nv-hero__actions">
+                <a sec:authorize="isAnonymous()" th:href="@{/signup}" class="nv-btn nv-btn-primary">Start your journey</a>
+                <a sec:authorize="isAnonymous()" th:href="@{/login}" class="nv-btn nv-btn-secondary">Sign in</a>
+                <a sec:authorize="isAuthenticated()" th:href="@{/dashboard}" class="nv-btn nv-btn-primary">Go to dashboard</a>
+            </div>
+
+            <div class="nv-feature-grid">
+                <article class="nv-feature-card">
+                    <span class="material-symbols-outlined">dashboard</span>
+                    <h3>Student dashboard</h3>
+                    <p>Track streaks, monitor engagement, and manage active study modules in one unified hub.</p>
+                </article>
+                <article class="nv-feature-card">
+                    <span class="material-symbols-outlined">workspaces</span>
+                    <h3>Adaptive workspace</h3>
+                    <p>Organize notes, assignments, and deep-focus tasks without losing your study context.</p>
+                </article>
+                <article class="nv-feature-card">
+                    <span class="material-symbols-outlined">psychology</span>
+                    <h3>Focus feedback</h3>
+                    <p>Capture your engagement state during sessions and turn focus into visible progress signals.</p>
+                </article>
+                <article class="nv-feature-card">
+                    <span class="material-symbols-outlined">redeem</span>
+                    <h3>Reward loop</h3>
+                    <p>Earn points for productive study time and redeem them to power your learning momentum.</p>
+                </article>
+            </div>
+        </section>
+
+        <aside class="nv-card nv-hero__aside">
+            <section class="nv-summary-card">
+                <p class="nv-kicker">Platform Access</p>
+                <h2 class="nv-title" style="font-size: 2rem;">Unlock your learning potential</h2>
+                <p class="nv-subtitle">A secure environment built to keep you on track and focused on what matters most.</p>
+            </section>
+
+            <section class="nv-summary-grid">
+                <div class="nv-card nv-summary-card">
+                    <span class="material-symbols-outlined">shield_locked</span>
+                    <h3>Secure & Private</h3>
+                    <p>Your study data, focus sessions, and achievements are protected every step of the way.</p>
+                </div>
+                <div class="nv-card nv-summary-card">
+                    <span class="material-symbols-outlined">family_restroom</span>
+                    <h3>Family Friendly</h3>
+                    <p>Built with age-aware consent gates to ensure a safe learning space for all students.</p>
+                </div>
+            </section>
+        </aside>
+    </main>
+</div>
+</body>
+</html>

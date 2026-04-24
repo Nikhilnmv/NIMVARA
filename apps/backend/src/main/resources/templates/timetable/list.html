@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body>
+<div class="nv-app-shell">
+    <div th:replace="~{fragments/layout :: appSidebar}"></div>
+
+    <div class="nv-main">
+        <div th:replace="~{fragments/layout :: appTopbar('Study Timetable', 'Plan and organize your study sessions.')}"></div>
+
+        <main class="nv-page">
+            <div th:replace="~{fragments/flash :: messages}"></div>
+
+            <section class="nv-page-header">
+                <div class="nv-page-header__copy">
+                    <p class="nv-kicker">Schedule</p>
+                    <h2>My Timetable</h2>
+                </div>
+                <div class="nv-section-actions">
+                    <a th:href="@{/timetable/new}" class="nv-btn nv-btn-primary">
+                        <span class="material-symbols-outlined">add</span>
+                        Add Entry
+                    </a>
+                </div>
+            </section>
+
+            <div th:if="${#lists.isEmpty(entries)}" class="nv-empty" style="margin-top: 2rem;">
+                <strong>No timetable entries yet</strong>
+                <p>Add study blocks or classes to keep your learning on track.</p>
+            </div>
+
+            <div th:unless="${#lists.isEmpty(entries)}" class="nv-task-list">
+                <article th:each="entry : ${entries}" class="nv-task-row">
+                    <div class="nv-task-row__left">
+                        <div class="nv-icon-btn" style="background: rgba(99, 102, 241, 0.1); border-color: transparent;">
+                            <span class="material-symbols-outlined" style="color: var(--nv-color-primary);">calendar_month</span>
+                        </div>
+                        <div style="flex: 1;">
+                            <div class="nv-task-row__title" th:text="${entry.title}">Math Review</div>
+                            <div class="nv-task-meta" style="margin-top: 0.25rem;">
+                                <span th:text="${#strings.capitalize(#strings.toLowerCase(entry.entryType.name()))}">Study</span>
+                                <span th:text="${#temporals.format(entry.startAt, 'MMM dd, yyyy')}">Date</span>
+                                <span th:text="|${#temporals.format(entry.startAt, 'h:mm a')} - ${#temporals.format(entry.endAt, 'h:mm a')}|">Time</span>
+                            </div>
+                            <p class="nv-subtitle" style="margin-top: 0.25rem;" th:if="${entry.description != null and !#strings.isEmpty(entry.description)}" th:text="${entry.description}"></p>
+                        </div>
+                    </div>
+
+                    <div style="display:flex; align-items: center; gap: 0.5rem;">
+                        <a th:href="@{/timetable/{id}/edit(id=${entry.id})}" class="nv-btn nv-btn-ghost btn-sm">Edit</a>
+                        <form class="nv-inline-form" th:action="@{/timetable/{id}/delete(id=${entry.id})}" method="post" onsubmit="return confirm('Delete this timetable entry?');">
+                            <button type="submit" class="nv-icon-btn nv-icon-btn--danger" aria-label="Delete entry">
+                                <span class="material-symbols-outlined">delete</span>
+                            </button>
+                        </form>
+                    </div>
+                </article>
+            </div>
+        </main>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head(pageTitle)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Nimvara adaptive learning platform">
+    <title th:text="${pageTitle != null ? pageTitle + ' | Nimvara' : 'Nimvara'}">Nimvara</title>
+    <link rel="icon" type="image/png" th:href="@{/images/nimvara-icon-logo.png}">
+    <link rel="apple-touch-icon" th:href="@{/images/nimvara-icon-logo.png}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script>
+        (function () {
+            try {
+                var theme = localStorage.getItem('nv-theme') || 'light';
+                document.documentElement.setAttribute('data-theme', theme);
+            } catch (e) {
+                document.documentElement.setAttribute('data-theme', 'light');
+            }
+        })();
+    </script>
+    <link rel="stylesheet" th:href="@{/css/nimvara-tokens.css}">
+    <link rel="stylesheet" th:href="@{/css/nimvara-ui.css}">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <script th:src="@{/js/theme.js}" defer></script>
+    <script th:src="@{/js/app.js}" defer></script>
+</head>
+<body>
+
+<a th:fragment="brandLink(target, label, extraClass)"
+   th:href="${target}"
+   class="nv-brand"
+   th:classappend="${extraClass}"
+   aria-label="Nimvara">
+    <span class="nv-brand__mark">
+        <img th:src="@{/images/nimvara-icon-logo.png}" src="/images/nimvara-icon-logo.png" alt="" class="nv-brand__icon" aria-hidden="true" decoding="async">
+    </span>
+    <span class="nv-brand__text">
+        <img th:src="@{/images/nimvara-text-logo.png}" src="/images/nimvara-text-logo.png" alt="" class="nv-brand__wordmark" aria-hidden="true" decoding="async">
+        <small th:text="${label}">Adaptive Learning</small>
+    </span>
+</a>
+
+<header th:fragment="publicNav" class="nv-public-nav">
+    <div th:replace="~{fragments/layout :: brandLink('/', 'Adaptive Learning', '')}"></div>
+
+    <div class="nv-public-nav__actions">
+        <button type="button" class="nv-theme-toggle" data-theme-toggle aria-label="Toggle theme">
+            <span class="material-symbols-outlined">dark_mode</span>
+            <span data-theme-label>Dark mode</span>
+        </button>
+        <a sec:authorize="isAnonymous()" th:href="@{/login}" class="nv-btn nv-btn-ghost">Sign in</a>
+        <a sec:authorize="isAnonymous()" th:href="@{/signup}" class="nv-btn nv-btn-primary">Get started</a>
+        <a sec:authorize="isAuthenticated()" th:href="@{/dashboard}" class="nv-btn nv-btn-primary">Dashboard</a>
+    </div>
+</header>
+
+<aside th:fragment="appSidebar" class="nv-sidebar">
+    <div class="nv-sidebar__brand">
+        <div th:replace="~{fragments/layout :: brandLink('/dashboard', 'Student Studio', 'nv-brand--sidebar')}"></div>
+    </div>
+
+    <nav class="nv-sidebar__nav">
+        <a th:href="@{/dashboard}" class="nv-nav-link"
+           th:classappend="${#httpServletRequest != null and #strings.startsWith(#httpServletRequest.requestURI, '/dashboard')} ? ' is-active' : ''">
+            <span class="material-symbols-outlined">dashboard</span>
+            <span>Dashboard</span>
+        </a>
+        <a th:href="@{/boards}" class="nv-nav-link"
+           th:classappend="${#httpServletRequest != null and #strings.startsWith(#httpServletRequest.requestURI, '/boards')} ? ' is-active' : ''">
+            <span class="material-symbols-outlined">workspaces</span>
+            <span>Modules</span>
+        </a>
+        <a th:href="@{/focus}" class="nv-nav-link"
+           th:classappend="${#httpServletRequest != null and #strings.startsWith(#httpServletRequest.requestURI, '/focus')} ? ' is-active' : ''">
+            <span class="material-symbols-outlined">center_focus_strong</span>
+            <span>Focus Hub</span>
+        </a>
+        <a th:href="@{/timetable}" class="nv-nav-link"
+           th:classappend="${#httpServletRequest != null and #strings.startsWith(#httpServletRequest.requestURI, '/timetable')} ? ' is-active' : ''">
+            <span class="material-symbols-outlined">calendar_today</span>
+            <span>Timetable</span>
+        </a>
+        <a th:href="@{/rewards}" class="nv-nav-link"
+           th:classappend="${#httpServletRequest != null and #strings.startsWith(#httpServletRequest.requestURI, '/rewards')} ? ' is-active' : ''">
+            <span class="material-symbols-outlined">redeem</span>
+            <span>Rewards</span>
+        </a>
+        <a th:href="@{/courses}" class="nv-nav-link"
+           th:classappend="${#httpServletRequest != null and #strings.startsWith(#httpServletRequest.requestURI, '/courses')} ? ' is-active' : ''">
+            <span class="material-symbols-outlined">school</span>
+            <span>Courses</span>
+        </a>
+    </nav>
+
+</aside>
+
+<header th:fragment="appTopbar(title, subtitle)" class="nv-topbar">
+    <div class="nv-topbar__copy">
+        <p class="nv-topbar__eyebrow">Adaptive learning workspace</p>
+        <h1 th:text="${title}">Page Title</h1>
+        <p th:if="${subtitle != null and !#strings.isEmpty(subtitle)}" th:text="${subtitle}">Page subtitle</p>
+    </div>
+
+    <div class="nv-topbar__actions" style="display: flex; gap: 0.5rem; align-items: center;">
+        <button type="button" class="nv-theme-toggle" data-theme-toggle aria-label="Toggle theme" style="width: 44px; height: 44px; padding: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--nv-bg-surface-elevated); border: 1px solid var(--nv-border-color); color: var(--nv-text-primary); cursor: pointer; transition: all 0.2s;">
+            <span class="material-symbols-outlined" style="margin: 0; font-size: 1.25rem;">dark_mode</span>
+        </button>
+        <a th:href="@{/account}" aria-label="Account Settings" style="text-decoration: none; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; background: var(--nv-bg-surface-elevated); border: 1px solid var(--nv-border-color); color: var(--nv-text-primary); cursor: pointer; transition: background 0.2s;">
+            <span class="material-symbols-outlined" style="margin: 0; font-size: 1.5rem;">account_circle</span>
+        </a>
+    </div>
+</header>
+
+<!-- ═══════════════════════════════════════════════════════════════════
+     Admin Portal Fragments — separate surface from student portal
+     ═══════════════════════════════════════════════════════════════════ -->
+
+<aside th:fragment="adminSidebar" class="nv-sidebar">
+    <div class="nv-sidebar__brand">
+        <div th:replace="~{fragments/layout :: brandLink('/admin', 'Admin Portal', 'nv-brand--sidebar')}"></div>
+    </div>
+
+    <nav class="nv-sidebar__nav">
+        <a th:href="@{/admin}" class="nv-nav-link"
+           th:classappend="${#httpServletRequest != null and (#httpServletRequest.requestURI == '/admin' or #httpServletRequest.requestURI == '/admin/')} ? ' is-active' : ''">
+            <span class="material-symbols-outlined">space_dashboard</span>
+            <span>Overview</span>
+        </a>
+        <a th:href="@{/admin/courses}" class="nv-nav-link"
+           th:classappend="${#httpServletRequest != null and #strings.startsWith(#httpServletRequest.requestURI, '/admin/courses')} ? ' is-active' : ''">
+            <span class="material-symbols-outlined">school</span>
+            <span>Courses</span>
+        </a>
+        <a th:href="@{/admin/analytics}" class="nv-nav-link"
+           th:classappend="${#httpServletRequest != null and #strings.startsWith(#httpServletRequest.requestURI, '/admin/analytics')} ? ' is-active' : ''">
+            <span class="material-symbols-outlined">query_stats</span>
+            <span>Analytics</span>
+        </a>
+        <a th:href="@{/admin/challenges}" class="nv-nav-link"
+           th:classappend="${#httpServletRequest != null and #strings.startsWith(#httpServletRequest.requestURI, '/admin/challenges')} ? ' is-active' : ''">
+            <span class="material-symbols-outlined">military_tech</span>
+            <span>Challenges</span>
+        </a>
+        <a th:href="@{/admin/rewards}" class="nv-nav-link"
+           th:classappend="${#httpServletRequest != null and #strings.startsWith(#httpServletRequest.requestURI, '/admin/rewards')} ? ' is-active' : ''">
+            <span class="material-symbols-outlined">redeem</span>
+            <span>Rewards</span>
+        </a>
+    </nav>
+
+</aside>
+
+<header th:fragment="adminTopbar(title, subtitle)" class="nv-topbar">
+    <div class="nv-topbar__copy">
+        <p class="nv-topbar__eyebrow">Nimvara Admin</p>
+        <h1 th:text="${title}">Page Title</h1>
+        <p th:if="${subtitle != null and !#strings.isEmpty(subtitle)}" th:text="${subtitle}">Page subtitle</p>
+    </div>
+
+    <div class="nv-topbar__actions" style="display: flex; gap: 0.5rem; align-items: center;">
+        <button type="button" class="nv-theme-toggle" data-theme-toggle aria-label="Toggle theme" style="width: 44px; height: 44px; padding: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--nv-bg-surface-elevated); border: 1px solid var(--nv-border-color); color: var(--nv-text-primary); cursor: pointer; transition: all 0.2s;">
+            <span class="material-symbols-outlined" style="margin: 0; font-size: 1.25rem;">dark_mode</span>
+        </button>
+        <a th:href="@{/account}" aria-label="Account Settings" style="text-decoration: none; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; background: var(--nv-color-primary); color: white; cursor: pointer; transition: background 0.2s;">
+            <span class="material-symbols-outlined" style="margin: 0; font-size: 1.5rem;">admin_panel_settings</span>
+        </a>
+    </div>
+</header>
+
+</body>
+</html>

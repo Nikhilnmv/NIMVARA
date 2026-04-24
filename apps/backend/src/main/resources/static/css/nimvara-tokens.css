@@ -1,0 +1,59 @@
+:root {
+    color-scheme: light;
+    --nv-color-primary: #4f46e5;
+    --nv-color-primary-strong: #3730a3;
+    --nv-color-primary-soft: rgba(79, 70, 229, 0.12);
+    --nv-color-secondary: #6b7280;
+    --nv-color-bg: #ffffff;
+    --nv-color-bg-alt: #eef2ff;
+    --nv-color-surface: #f8fafc;
+    --nv-color-surface-strong: #ffffff;
+    --nv-color-sidebar: #111827;
+    --nv-color-sidebar-muted: #94a3b8;
+    --nv-color-text: #0f172a;
+    --nv-color-muted: #64748b;
+    --nv-color-border: #dbe4f0;
+    --nv-color-success: #10b981;
+    --nv-color-danger: #ef4444;
+    --nv-color-warning: #f59e0b;
+    --nv-color-info: #3b82f6;
+    --nv-color-focus-ring: rgba(79, 70, 229, 0.28);
+    --nv-space-4: 0.25rem;
+    --nv-space-8: 0.5rem;
+    --nv-space-12: 0.75rem;
+    --nv-space-16: 1rem;
+    --nv-space-20: 1.25rem;
+    --nv-space-24: 1.5rem;
+    --nv-space-32: 2rem;
+    --nv-space-40: 2.5rem;
+    --nv-space-48: 3rem;
+    --nv-radius-sm: 0.25rem;
+    --nv-radius-md: 0.5rem;
+    --nv-radius-lg: 0.75rem;
+    --nv-radius-xl: 1rem;
+    --nv-radius-2xl: 1.5rem;
+    --nv-radius-full: 9999px;
+    --nv-shadow-sm: 0 1px 2px 0 rgb(15 23 42 / 0.06);
+    --nv-shadow-md: 0 12px 32px -18px rgb(15 23 42 / 0.24);
+    --nv-shadow-lg: 0 22px 48px -20px rgb(79 70 229 / 0.28);
+    --nv-font-display: "Inter", "Avenir Next", "Segoe UI", sans-serif;
+    --nv-font-body: "Inter", "Avenir Next", "Segoe UI", sans-serif;
+}
+
+[data-theme='dark'] {
+    color-scheme: dark;
+    --nv-color-primary: #6366f1;
+    --nv-color-primary-strong: #818cf8;
+    --nv-color-primary-soft: rgba(99, 102, 241, 0.18);
+    --nv-color-secondary: #9ca3af;
+    --nv-color-bg: #0f172a;
+    --nv-color-bg-alt: #111827;
+    --nv-color-surface: #1e293b;
+    --nv-color-surface-strong: #111827;
+    --nv-color-sidebar: #020617;
+    --nv-color-sidebar-muted: #94a3b8;
+    --nv-color-text: #f8fafc;
+    --nv-color-muted: #94a3b8;
+    --nv-color-border: #334155;
+    --nv-color-focus-ring: rgba(129, 140, 248, 0.34);
+}

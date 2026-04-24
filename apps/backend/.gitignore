@@ -1,0 +1,10 @@
+target/
+
+uploads/*
+!uploads/.gitkeep
+
+a_cookies.txt
+b_cookies.txt
+cookies.txt
+cookies2.txt
+cookies_alex.txt

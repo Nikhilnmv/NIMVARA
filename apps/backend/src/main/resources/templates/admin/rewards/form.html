@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Admin Reward')}"></head>
+<body>
+<div class="nv-app-shell">
+    <div th:replace="~{fragments/layout :: adminSidebar}"></div>
+
+    <div class="nv-main">
+        <div th:replace="~{fragments/layout :: adminTopbar(${isCreate ? 'Create Reward' : 'Edit Reward'}, 'Define a reward that students can redeem with earned points.')}"></div>
+
+        <main class="nv-page">
+            <div th:replace="~{fragments/flash :: messages}"></div>
+
+            <section class="nv-card" style="max-width: 640px;">
+                <form th:action="${isCreate ? '/admin/rewards' : '/admin/rewards/' + rewardId}"
+                      method="post" th:object="${rewardForm}" enctype="multipart/form-data">
+
+                    <div class="nv-form-group">
+                        <label for="name" class="nv-label">Reward Name</label>
+                        <input type="text" id="name" th:field="*{name}" class="nv-input" placeholder="e.g., Coffee Coupon" required />
+                        <p th:if="${#fields.hasErrors('name')}" th:errors="*{name}" class="nv-field-error"></p>
+                    </div>
+
+                    <div class="nv-form-group">
+                        <label for="description" class="nv-label">Description</label>
+                        <textarea id="description" th:field="*{description}" class="nv-input" rows="3" placeholder="What does this reward include?"></textarea>
+                    </div>
+
+                    <div class="nv-form-group">
+                        <label for="imageFile" class="nv-label">Reward Image (Optional)</label>
+                        <input type="file" id="imageFile" th:field="*{imageFile}" class="nv-input" accept="image/*" />
+                        <p class="nv-form-hint" style="font-size: 0.8rem; color: var(--nv-text-muted); margin-top: 0.25rem;">Upload a custom image to display on the reward card. Recommended size: 600x300.</p>
+                    </div>
+
+                    <div class="nv-form-group">
+                        <label for="rewardCode" class="nv-label">Custom Reward Code (Optional)</label>
+                        <input type="text" id="rewardCode" th:field="*{rewardCode}" class="nv-input" placeholder="e.g., FREE-COFFEE" />
+                        <p class="nv-form-hint" style="font-size: 0.8rem; color: var(--nv-text-muted); margin-top: 0.25rem;">If left blank, a random code will be generated upon redemption.</p>
+                    </div>
+
+                    <div class="nv-form-group">
+                        <label for="pointsCost" class="nv-label">Points Cost</label>
+                        <input type="number" id="pointsCost" th:field="*{pointsCost}" class="nv-input" min="1" placeholder="50" required />
+                        <p th:if="${#fields.hasErrors('pointsCost')}" th:errors="*{pointsCost}" class="nv-field-error"></p>
+                    </div>
+
+                    <div class="nv-form-group" th:unless="${isCreate}">
+                        <label class="nv-label">Status</label>
+                        <div class="nv-inline-form">
+                            <label>
+                                <input type="radio" th:field="*{active}" value="true" /> Active
+                            </label>
+                            <label>
+                                <input type="radio" th:field="*{active}" value="false" /> Inactive
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="nv-form-actions">
+                        <button type="submit" class="nv-btn nv-btn-primary" th:text="${isCreate ? 'Create Reward' : 'Update Reward'}">Save</button>
+                        <a th:href="@{/admin/rewards}" class="nv-btn nv-btn-ghost">Cancel</a>
+                    </div>
+                </form>
+            </section>
+        </main>
+    </div>
+</div>
+</body>
+</html>

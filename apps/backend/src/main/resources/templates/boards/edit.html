@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body>
+<div class="nv-app-shell">
+    <div th:replace="~{fragments/layout :: appSidebar}"></div>
+
+    <div class="nv-main">
+        <div th:replace="~{fragments/layout :: appTopbar(${pageTitle}, 'Adjust the module identity without changing its notes, files, or tasks.')}"></div>
+
+        <main class="nv-page">
+            <div class="nv-module-form-shell">
+                <section class="nv-card nv-module-form-card">
+                    <div class="nv-page-header__copy">
+                        <p class="nv-kicker">Module settings</p>
+                        <h2>Edit study module</h2>
+                        <p>Update the title or summary so the module is easier to recognize across your workspace.</p>
+                    </div>
+
+                    <form th:action="@{/boards/{id}(id=${boardId})}" th:object="${board}" method="post" class="nv-module-form">
+                        <div class="nv-field">
+                            <label class="nv-label" for="title">Module title</label>
+                            <input class="nv-input" type="text" id="title" th:field="*{title}" required>
+                            <span class="nv-error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></span>
+                        </div>
+
+                        <div class="nv-field">
+                            <label class="nv-label" for="description">Module summary</label>
+                            <textarea class="nv-textarea" id="description" th:field="*{description}" placeholder="Describe what this module helps you study."></textarea>
+                            <span class="nv-error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></span>
+                        </div>
+
+                        <div class="nv-form-actions">
+                            <a th:href="@{/boards/{id}(id=${boardId})}" class="nv-btn nv-btn-secondary">Cancel</a>
+                            <button type="submit" class="nv-btn nv-btn-primary">Save changes</button>
+                        </div>
+                    </form>
+                </section>
+
+                <aside class="nv-card nv-module-form-aside">
+                    <p class="nv-kicker">Editing guidance</p>
+                    <h3>Keep the title precise</h3>
+                    <p class="nv-subtitle">The best module titles identify the exact subject, paper, or project stream at a glance. Use the description to capture scope, not to repeat the title.</p>
+                    <ul class="nv-balance-list">
+                        <li class="nv-balance-row"><span>Good example</span><strong>Computer Networks</strong></li>
+                        <li class="nv-balance-row"><span>Too vague</span><strong>Study Module 1</strong></li>
+                    </ul>
+                </aside>
+            </div>
+        </main>
+    </div>
+</div>
+</body>
+</html>

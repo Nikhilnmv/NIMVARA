@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Resend Verification')}"></head>
+<body>
+<div class="nv-auth-shell">
+    <section class="nv-auth-showcase">
+        <div class="nv-auth-showcase__card">
+            <p class="nv-kicker" style="color: rgba(255,255,255,0.72);">Account Security</p>
+            <h1>Need a new access link?</h1>
+            <p>Enter your account email and we'll send you a secure link to activate your workspace.</p>
+        </div>
+
+        <div class="nv-auth-showcase__card">
+            <strong>Fast and secure</strong>
+            <p>Your new verification link will be valid for 24 hours. Previous links will immediately expire.</p>
+        </div>
+    </section>
+
+    <main class="nv-auth-panel">
+        <div class="nv-auth-panel__inner">
+            <div class="nv-auth-header">
+                <div th:replace="~{fragments/layout :: brandLink('/', 'Resend Verification', '')}"></div>
+
+            </div>
+
+            <section class="nv-card nv-auth-card">
+                <div class="nv-auth-header__copy">
+                    <h2>📧 Resend Verification Email</h2>
+                    <p>Get a new verification link sent to your inbox.</p>
+                </div>
+
+                <div th:if="${error}" class="nv-alert nv-alert-danger">
+                    <strong>Error</strong>
+                    <p class="nv-alert__meta" th:text="${error}">An error occurred.</p>
+                </div>
+
+                <form th:action="@{/resend-verification}" method="post" class="nv-section">
+                    <div class="nv-field">
+                        <label class="nv-label" for="email">Email address</label>
+                        <input class="nv-input" 
+                               type="email" 
+                               id="email" 
+                               name="email" 
+                               th:value="${email}"
+                               placeholder="name@example.com" 
+                               required 
+                               autofocus>
+                        <p class="nv-help">Enter the email address you used to sign up.</p>
+                    </div>
+
+                    <button type="submit" class="nv-btn nv-btn-primary nv-btn-block">
+                        Send Verification Email
+                    </button>
+                </form>
+
+                <div class="nv-alert nv-alert-info">
+                    <strong>💡 Important</strong>
+                    <p class="nv-alert__meta">
+                        If your account is already verified, you won't receive a new email. 
+                        Try logging in instead.
+                    </p>
+                </div>
+            </section>
+
+            <p class="nv-auth-footer">
+                Remember your verification link?
+                <a th:href="@{/login}">Sign in</a>
+            </p>
+        </div>
+    </main>
+</div>
+</body>
+</html>

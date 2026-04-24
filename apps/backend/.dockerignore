@@ -1,0 +1,67 @@
+# ==============================================================================
+# Nimvara - Docker Ignore File
+# ==============================================================================
+
+# Build artifacts
+target/
+*.jar
+*.war
+*.ear
+*.class
+
+# IDE files
+.idea/
+.vscode/
+*.iml
+*.ipr
+*.iws
+.project
+.classpath
+.settings/
+
+# Version control
+.git/
+.gitignore
+.gitattributes
+
+# Logs
+*.log
+logs/
+nohup.out
+
+# Environment files
+.env
+.env.local
+.env.production
+*.env
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Node modules (if any)
+node_modules/
+
+# Test files
+src/test/
+
+# Documentation (optional - include if needed)
+*.md
+docs/
+
+# Maven wrapper (optional - uncomment if not needed)
+# .mvn/
+# mvnw
+# mvnw.cmd
+
+# Temporary files
+*.tmp
+*.temp
+*.swp
+*.swo
+*~
+
+# Database files
+*.db
+*.sqlite
+*.h2.db

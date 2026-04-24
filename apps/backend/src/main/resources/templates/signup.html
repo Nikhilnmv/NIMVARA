@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Create Account')}"></head>
+<body>
+<div class="nv-auth-shell">
+    <section class="nv-auth-showcase">
+        <div class="nv-auth-showcase__card">
+            <p class="nv-kicker" style="color: rgba(255,255,255,0.72);">Student onboarding</p>
+            <h1>Create your workspace for focused study.</h1>
+            <p>Start with a secure account, curate your study boards, and build learning momentum with intelligent focus sessions.</p>
+        </div>
+
+        <div class="nv-auth-showcase__card">
+            <strong>Safe & secure environment</strong>
+            <p>We ensure a protected, privacy-first learning space tailored to your age and region.</p>
+        </div>
+    </section>
+
+    <main class="nv-auth-panel">
+        <div class="nv-auth-panel__inner">
+            <div class="nv-auth-header">
+                <div th:replace="~{fragments/layout :: brandLink('/', 'Create Account', '')}"></div>
+
+            </div>
+
+            <section class="nv-card nv-auth-card">
+                <div class="nv-auth-header__copy">
+                    <h2>Create your account</h2>
+                    <p>Set up your learning profile and access route.</p>
+                </div>
+
+                <div th:replace="~{fragments/flash :: messages}"></div>
+
+                <form th:action="@{/signup}" method="post" th:object="${signupRequest}" class="nv-section">
+                    <div class="nv-field">
+                        <label class="nv-label" for="name">Full name</label>
+                        <input class="nv-input" type="text" id="name" th:field="*{name}" placeholder="Enter your full name" required>
+                    </div>
+                    <div class="nv-field">
+                        <label class="nv-label" for="email">Email</label>
+                        <input class="nv-input" type="email" id="email" th:field="*{email}" placeholder="name@example.com" required>
+                    </div>
+                    <div class="nv-field">
+                        <label class="nv-label" for="password">Password</label>
+                        <input class="nv-input" type="password" id="password" th:field="*{password}" placeholder="Create a password" required>
+                    </div>
+                    <div class="nv-info-grid">
+                        <div class="nv-field">
+                            <label class="nv-label" for="age">Age</label>
+                            <input class="nv-input" type="number" id="age" th:field="*{age}" min="5" max="100" placeholder="Age" required>
+                        </div>
+                        <div class="nv-field">
+                            <label class="nv-label" for="jurisdiction">Region</label>
+                            <select class="nv-select" id="jurisdiction" th:field="*{jurisdiction}" required>
+                                <option value="">Select your region</option>
+                                <option value="US">United States</option>
+                                <option value="EU">European Union</option>
+                                <option value="OTHER">Other</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button type="submit" class="nv-btn nv-btn-primary nv-btn-block">Create account</button>
+                </form>
+            </section>
+
+            <p class="nv-auth-footer">
+                Already have an account?
+                <a th:href="@{/login}">Sign in</a>
+            </p>
+        </div>
+    </main>
+</div>
+</body>
+</html>

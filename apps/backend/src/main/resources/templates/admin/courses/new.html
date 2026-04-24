@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body>
+<div class="nv-app-shell">
+    <div th:replace="~{fragments/layout :: adminSidebar}"></div>
+
+    <div class="nv-main">
+        <div th:replace="~{fragments/layout :: adminTopbar('Create Course', 'Add a new course to the Nimvara catalog.')}"></div>
+
+        <main class="nv-page">
+            <section class="nv-page-header">
+                <div class="nv-page-header__copy">
+                    <p class="nv-kicker">New course</p>
+                    <h2>Create a course</h2>
+                    <p>Fill in the course details below. You can add lessons and content later.</p>
+                </div>
+                <a th:href="@{/admin/courses}" class="nv-btn nv-btn-ghost">Back to list</a>
+            </section>
+
+            <div class="nv-card" style="max-width: 720px;">
+                <form th:action="@{/admin/courses}" method="post" th:object="${courseForm}">
+
+                    <div class="nv-form-group">
+                        <label for="title" class="nv-label">Title <span class="nv-required">*</span></label>
+                        <input type="text" id="title" th:field="*{title}" class="nv-input"
+                               th:classappend="${#fields.hasErrors('title')} ? ' nv-input-error' : ''"
+                               placeholder="e.g. Introduction to Data Science" />
+                        <p th:if="${#fields.hasErrors('title')}" th:errors="*{title}" class="nv-field-error"></p>
+                    </div>
+
+                    <div class="nv-form-group">
+                        <label for="shortDescription" class="nv-label">Short description</label>
+                        <input type="text" id="shortDescription" th:field="*{shortDescription}" class="nv-input"
+                               placeholder="One-line summary of the course" />
+                        <p th:if="${#fields.hasErrors('shortDescription')}" th:errors="*{shortDescription}" class="nv-field-error"></p>
+                    </div>
+
+                    <div class="nv-form-group">
+                        <label for="description" class="nv-label">Full description</label>
+                        <textarea id="description" th:field="*{description}" class="nv-textarea" rows="6"
+                                  placeholder="Detailed course description for learners..."></textarea>
+                        <p th:if="${#fields.hasErrors('description')}" th:errors="*{description}" class="nv-field-error"></p>
+                    </div>
+
+                    <div class="nv-form-group">
+                        <label for="publishStatus" class="nv-label">Status</label>
+                        <select id="publishStatus" th:field="*{publishStatus}" class="nv-select">
+                            <option th:each="status : ${statuses}" th:value="${status}" th:text="${#strings.capitalize(#strings.toLowerCase(status.name()))}">Draft</option>
+                        </select>
+                    </div>
+
+                    <div class="nv-form-actions">
+                        <button type="submit" class="nv-btn nv-btn-primary">Create course</button>
+                        <a th:href="@{/admin/courses}" class="nv-btn nv-btn-ghost">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </main>
+    </div>
+</div>
+</body>
+</html>

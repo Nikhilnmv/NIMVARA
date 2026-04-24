@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body>
+<div class="nv-app-shell">
+    <div th:replace="~{fragments/layout :: appSidebar}"></div>
+
+    <div class="nv-main">
+        <div th:replace="~{fragments/layout :: appTopbar(${item.title}, 'Content viewer')}"></div>
+
+        <main class="nv-page">
+            <section class="nv-page-header" style="max-width: 800px; margin: 0 auto 2rem auto; text-align: center;">
+                <div class="nv-page-header__copy" style="margin: 0;">
+                    <p class="nv-kicker" style="justify-content: center;">
+                        <span class="material-symbols-outlined" style="font-size: 1.1rem; margin-right: 0.25rem;">
+                            <span th:if="${item.contentType.name() == 'VIDEO'}">play_circle</span>
+                            <span th:if="${item.contentType.name() == 'FILE'}">description</span>
+                            <span th:if="${item.contentType.name() == 'TEXT'}">article</span>
+                            <span th:if="${item.contentType.name() == 'LINK'}">link</span>
+                        </span>
+                        <span th:text="${item.contentType}">VIDEO</span>
+                    </p>
+                    <h2 th:text="${item.title}" style="font-size: 2rem;">Content Title</h2>
+                    <p th:if="${item.description}" th:text="${item.description}">Description of the content.</p>
+                </div>
+                <div style="margin-top: 1.5rem;">
+                    <a th:href="@{/courses/{id}(id=${courseId})}" class="nv-btn nv-btn-ghost">← Back to Course</a>
+                </div>
+            </section>
+
+            <div style="max-width: 1000px; margin: 0 auto;">
+                <!-- Video Player -->
+                <section th:if="${item.contentType.name() == 'VIDEO' and fileUrl != null}" class="nv-card" style="padding: 0; overflow: hidden; background: #000; border: 1px solid var(--nv-border-color); box-shadow: 0 10px 30px rgba(0,0,0,0.2);">
+                    <div class="nv-video-player" style="aspect-ratio: 16/9; display: flex; align-items: center; justify-content: center;">
+                        <video controls preload="metadata" style="width: 100%; height: 100%;">
+                            <source th:src="${fileUrl}" type="video/mp4" />
+                            Your browser does not support the video tag.
+                        </video>
+                    </div>
+                </section>
+
+                <!-- File Download -->
+                <section th:if="${item.contentType.name() == 'FILE' and fileUrl != null}" class="nv-card" style="padding: 3rem; text-align: center; max-width: 600px; margin: 0 auto; border: 1px solid var(--nv-border-color);">
+                    <div style="margin-bottom: 2rem;">
+                        <div style="width: 80px; height: 80px; background: var(--nv-bg-surface-elevated); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem auto; color: var(--nv-color-primary);">
+                            <span class="material-symbols-outlined" style="font-size: 2.5rem;">description</span>
+                        </div>
+                        <h3 th:text="${item.title}">File Name</h3>
+                        <div style="display: flex; gap: 1rem; justify-content: center; margin-top: 0.75rem; font-size: 0.85rem; opacity: 0.7;">
+                            <span th:if="${item.originalFileName}" th:text="${item.originalFileName}">file.pdf</span>
+                            <span th:if="${item.fileSizeBytes != null}" th:text="|${#numbers.formatDecimal(item.fileSizeBytes / 1024.0, 1, 1)} KB|">0 KB</span>
+                            <span th:if="${item.mimeType}" th:text="${item.mimeType}">application/pdf</span>
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 1rem; justify-content: center;">
+                        <a th:href="@{/courses/{cId}/content/{iId}/download(cId=${courseId}, iId=${item.id})}" class="nv-btn nv-btn-primary lg">
+                            <span class="material-symbols-outlined">download</span> Download File
+                        </a>
+                        <a th:href="${fileUrl}" target="_blank" class="nv-btn nv-btn-secondary lg">
+                            <span class="material-symbols-outlined">open_in_new</span> Open in Browser
+                        </a>
+                    </div>
+                </section>
+
+                <!-- Text Content -->
+                <section th:if="${item.contentType.name() == 'TEXT'}" class="nv-card" style="padding: 3rem; max-width: 800px; margin: 0 auto; background: var(--nv-bg-surface-elevated); border: 1px solid var(--nv-border-color);">
+                    <div th:if="${item.contentText}" th:text="${item.contentText}" style="line-height: 1.8; white-space: pre-wrap; font-size: 1.05rem; color: var(--nv-text-primary);">
+                        Text content here...
+                    </div>
+                </section>
+
+                <!-- Link Content -->
+                <section th:if="${item.contentType.name() == 'LINK' and item.externalUrl != null}" class="nv-card" style="padding: 3rem; text-align: center; max-width: 600px; margin: 0 auto; border: 1px solid var(--nv-border-color);">
+                    <div style="margin-bottom: 2rem;">
+                         <div style="width: 80px; height: 80px; background: var(--nv-bg-surface-elevated); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem auto; color: var(--nv-color-primary);">
+                            <span class="material-symbols-outlined" style="font-size: 2.5rem;">link</span>
+                        </div>
+                        <h3 style="margin-bottom: 0.5rem;">External Resource</h3>
+                        <p style="opacity: 0.7;" th:text="${item.externalUrl}">https://example.com</p>
+                    </div>
+                    <a th:href="${item.externalUrl}" target="_blank" class="nv-btn nv-btn-primary lg" rel="noopener noreferrer">
+                        <span class="material-symbols-outlined">open_in_new</span> Open Link securely
+                    </a>
+                </section>
+                
+                <div style="margin-top: 2rem; display: flex; justify-content: center;">
+                    <form th:action="@{/courses/{cId}/lessons/{lId}/toggle(cId=${courseId}, lId=${item.courseLessonId})}" method="post" th:if="${item.courseLessonId != null}">
+                         <button type="submit" class="nv-btn nv-btn-ghost">
+                            <span class="material-symbols-outlined">check_circle</span>
+                            Mark Lesson Complete
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+</body>
+</html>

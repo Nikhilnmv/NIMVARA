@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Email Verified')}"></head>
+<body>
+<div class="nv-auth-shell">
+    <section class="nv-auth-showcase">
+        <div class="nv-auth-showcase__card">
+            <p class="nv-kicker" style="color: rgba(255,255,255,0.72);">Account Activated</p>
+            <h1>Your identity is verified. Welcome to Nimvara.</h1>
+            <p>Your workspace is ready. You can now securely sign in and begin your learning journey.</p>
+        </div>
+
+        <div class="nv-auth-showcase__card">
+            <strong>What's next?</strong>
+            <p>Set up your first study board, initiate a focus session, and start earning powerful learning rewards.</p>
+        </div>
+    </section>
+
+    <main class="nv-auth-panel">
+        <div class="nv-auth-panel__inner">
+            <div class="nv-auth-header">
+                <div th:replace="~{fragments/layout :: brandLink('/', 'Email Verified', '')}"></div>
+
+            </div>
+
+            <section class="nv-card nv-auth-card">
+                <div class="nv-auth-header__copy">
+                    <h2>✅ Email Verified Successfully</h2>
+                    <p>Your account is now active and ready to use.</p>
+                </div>
+
+                <div class="nv-alert nv-alert-success">
+                    <strong>Account activated!</strong>
+                    <p class="nv-alert__meta" th:if="${email}">
+                        Your email <strong th:text="${email}">your email</strong> has been verified.
+                    </p>
+                    <p class="nv-alert__meta" th:unless="${email}">
+                        Your email has been verified successfully.
+                    </p>
+                </div>
+
+                <div class="nv-section">
+                    <div class="nv-info-list">
+                        <div class="nv-outline-link">
+                            <strong>📚 Create Study Boards</strong>
+                            <small>Organize your notes and tasks by subject or topic</small>
+                        </div>
+
+                        <div class="nv-outline-link">
+                            <strong>⏱️ Track Focus Sessions</strong>
+                            <small>Monitor your study time and engagement levels</small>
+                        </div>
+
+                        <div class="nv-outline-link">
+                            <strong>🎁 Earn Rewards</strong>
+                            <small>Get points for productive sessions and redeem rewards</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="nv-section">
+                    <a th:href="@{/login}" class="nv-btn nv-btn-primary nv-btn-block">
+                        Sign In to Your Account
+                    </a>
+                </div>
+            </section>
+
+            <p class="nv-auth-footer">
+                Need help?
+                <a th:href="@{/}">Visit our homepage</a>
+            </p>
+        </div>
+    </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body>
+<div class="nv-app-shell">
+    <div th:replace="~{fragments/layout :: appSidebar}"></div>
+
+    <div class="nv-main">
+        <div th:replace="~{fragments/layout :: appTopbar('Session Report', 'Review your engagement and focus analytics.')}"></div>
+
+        <main class="nv-page">
+            <div th:replace="~{fragments/flash :: messages}"></div>
+            <div class="nv-breadcrumbs">
+                <a th:href="@{/focus}">Focus Hub</a>
+                <span class="material-symbols-outlined">chevron_right</span>
+                <span>Report</span>
+            </div>
+
+            <div class="nv-confirm-shell" style="max-width: 58rem; margin: 0 auto;">
+                
+                <section class="nv-panel" style="padding: 2.5rem; margin-bottom: 2rem;">
+                    <!-- Headline -->
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 2.5rem;">
+                        <div>
+                            <p class="nv-kicker" style="font-size: 0.95rem; margin-bottom: 0.5rem;">Session Report</p>
+                            <h2 style="font-size: 1.75rem; margin-bottom: 0.5rem;" th:text="${reportView.targetTitle}">Target Title</h2>
+                            <div class="nv-task-meta" style="flex-wrap: wrap; gap: 0.5rem;">
+                                <span th:text="${#temporals.format(reportView.startedAt, 'MMM dd, yyyy')}">Jan 01, 2026</span>
+                                <span>&bull;</span>
+                                <span th:text="${#temporals.format(reportView.startedAt, 'h:mm a')} + ' – ' + ${#temporals.format(reportView.endedAt, 'h:mm a')}">10:00 AM - 11:00 AM</span>
+                            </div>
+                        </div>
+                        <span class="nv-badge" th:classappend="${reportView.status.name() == 'COMPLETED'} ? 'nv-badge-success' : 'nv-badge-warning'" style="padding: 0.35rem 0.65rem; font-size: 0.8rem;" th:text="${reportView.status.name()}">COMPLETED</span>
+                    </div>
+
+                    <!-- Metrics Row -->
+                    <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; padding-top: 1.5rem; border-top: 1px solid var(--nv-border-color);">
+                        <div>
+                            <p class="nv-subtitle" style="font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.25rem;">Total Duration</p>
+                            <div style="font-size: 1.75rem; font-weight: 600; color: var(--nv-text-primary);" th:text="${reportView.totalDurationMinutes + ' min'}">30 min</div>
+                        </div>
+                        <div>
+                            <p class="nv-subtitle" style="font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.25rem;">Focused Time</p>
+                            <div style="font-size: 1.75rem; font-weight: 600; color: var(--nv-text-primary);" th:text="${reportView.focusDurationMinutes + ' min'}">30 min</div>
+                        </div>
+                        <div>
+                            <p class="nv-subtitle" style="font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.25rem;">Avg Engagement</p>
+                            <div style="font-size: 1.75rem; font-weight: 600; color: var(--nv-text-primary);" th:text="|${#numbers.formatDecimal(reportView.averageEngagement, 1, 0)}%|">100%</div>
+                        </div>
+                        <div>
+                            <p class="nv-subtitle" style="font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.25rem;">Points</p>
+                            <div style="font-size: 1.75rem; font-weight: 600; color: #fbbf24;" th:text="${reportView.pointsAwarded != null ? '+' + reportView.pointsAwarded : '+0'}">+50</div>
+                        </div>
+                    </div>
+                </section>
+
+                <section th:if="${reportView.finalizationError != null}" class="nv-panel" style="margin-bottom: 2rem; background: rgba(248, 113, 113, 0.08); border-color: rgba(248, 113, 113, 0.25);">
+                    <div class="nv-inline-meta" style="margin-bottom: 0.5rem;">
+                         <span>Import status</span>
+                         <span class="nv-badge nv-badge-danger" th:text="${reportView.status.name()}">STOP_PENDING_IMPORT</span>
+                    </div>
+                    <p class="nv-subtitle" th:text="${reportView.finalizationError}">Pending import</p>
+                    <form th:if="${reportView.status.name() == 'STOP_PENDING_IMPORT'}" th:action="@{/focus/{id}/retry-import(id=${reportView.sessionId})}" method="post" style="margin-top: 1rem;">
+                        <button type="submit" class="nv-btn nv-btn-primary btn-sm">Retry AI import</button>
+                    </form>
+                </section>
+
+                <div class="nv-workspace-grid nv-workspace-grid--2col" style="display: grid; grid-template-columns: 2fr 1fr; gap: 2rem; margin-bottom: 2rem;">
+                    
+                    <!-- Left: Summary & Timeline -->
+                    <div style="display: grid; gap: 2rem; align-content: start;">
+                        <section class="nv-panel">
+                            <div class="nv-panel__header">
+                                <h3>AI Summary</h3>
+                                <span class="nv-badge nv-badge-primary" th:text="${reportView.reportSource}">MANUAL</span>
+                            </div>
+                            <p style="line-height: 1.6; color: var(--nv-text-primary);" th:text="${reportView.summaryText}">Summary text goes here.</p>
+                        </section>
+
+                        <section class="nv-panel">
+                            <div class="nv-panel__header">
+                                <h3>Session Timeline</h3>
+                            </div>
+                            <div th:if="${reportView.timeline == null or reportView.timeline.isEmpty()}" class="nv-empty">
+                                <strong>No timeline events yet</strong>
+                                Future AI enrichment can append additional events here.
+                            </div>
+                            <div th:unless="${reportView.timeline == null or reportView.timeline.isEmpty()}" style="display: flex; flex-direction: column; gap: 0rem; padding-top: 0.5rem; padding-left: 1rem;">
+                                <!-- Sleek Timeline -->
+                                <div th:each="event : ${reportView.timeline}" style="display: flex; gap: 1.25rem; align-items: stretch;">
+                                    <div style="font-variant-numeric: tabular-nums; font-size: 0.85rem; font-weight: 500; color: var(--nv-text-muted); min-width: 3.5rem; padding-top: 0.15rem; text-align: right;" th:text="${event.timeLabel}">00:00</div>
+                                    <div style="position: relative; padding-bottom: 2rem; border-left: 2px solid var(--nv-border-color); padding-left: 1.5rem; flex: 1;">
+                                        <div style="position: absolute; left: -0.4rem; top: 0.35rem; width: 0.75rem; height: 0.75rem; border-radius: 50%; background: var(--nv-color-primary);"></div>
+                                        <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.35rem;">
+                                            <strong style="color: var(--nv-text-primary); font-size: 0.95rem;" th:text="${event.title}">Event Title</strong>
+                                            <span th:if="${event.engagementState != null}" class="nv-badge" style="font-size: 0.65rem; padding: 0.1rem 0.3rem;" th:text="${#strings.capitalize(#strings.toLowerCase(event.engagementState.name()))}">Focused</span>
+                                        </div>
+                                        <p class="nv-subtitle" style="font-size: 0.9rem;" th:text="${event.description}">Event Description</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+                    </div>
+
+                    <!-- Right: Breakdown -->
+                    <div style="display: grid; gap: 2rem; align-content: start;">
+                        <section class="nv-panel">
+                            <div class="nv-panel__header">
+                                <h3>Engagement Breakdown</h3>
+                            </div>
+                            <div style="display: grid; gap: 1.35rem; padding-top: 0.5rem;">
+                                <div>
+                                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.35rem;">
+                                        <span style="font-weight: 600; font-size: 0.9rem;">Focused</span>
+                                        <span class="nv-subtitle" th:text="|${reportView.focusPercentage}% (${reportView.focusDurationMinutes}m)|">100%</span>
+                                    </div>
+                                    <div style="height: 0.6rem; background: var(--nv-bg-surface); border-radius: 999px; overflow: hidden;"><div style="height: 100%; background: var(--nv-color-primary);" th:styleappend="|width: ${reportView.focusPercentage}%;|"></div></div>
+                                </div>
+                                <div>
+                                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.35rem;">
+                                        <span style="font-weight: 600; font-size: 0.9rem;">Distracted</span>
+                                        <span class="nv-subtitle" th:text="|${reportView.distractionPercentage}% (${reportView.distractionDurationMinutes}m)|">0%</span>
+                                    </div>
+                                    <div style="height: 0.6rem; background: var(--nv-bg-surface); border-radius: 999px; overflow: hidden;"><div style="height: 100%; background: #f59e0b;" th:styleappend="|width: ${reportView.distractionPercentage}%;|"></div></div>
+                                </div>
+                                <div>
+                                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.35rem;">
+                                        <span style="font-weight: 600; font-size: 0.9rem;">Fatigue</span>
+                                        <span class="nv-subtitle" th:text="|${reportView.fatiguePercentage}% (${reportView.fatigueDurationMinutes}m)|">0%</span>
+                                    </div>
+                                    <div style="height: 0.6rem; background: var(--nv-bg-surface); border-radius: 999px; overflow: hidden;"><div style="height: 100%; background: #6366f1;" th:styleappend="|width: ${reportView.fatiguePercentage}%;|"></div></div>
+                                </div>
+                                <div>
+                                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.35rem;">
+                                        <span style="font-weight: 600; font-size: 0.9rem;">Away</span>
+                                        <span class="nv-subtitle" th:text="|${reportView.awayPercentage}% (${reportView.awayDurationMinutes}m)|">0%</span>
+                                    </div>
+                                    <div style="height: 0.6rem; background: var(--nv-bg-surface); border-radius: 999px; overflow: hidden;"><div style="height: 100%; background: var(--nv-color-danger);" th:styleappend="|width: ${reportView.awayPercentage}%;|"></div></div>
+                                </div>
+                            </div>
+                            
+                            <hr style="border: none; border-top: 1px solid var(--nv-border-color); margin: 1.5rem 0;">
+                            
+                            <div style="display: grid; gap: 0.75rem;">
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <span class="nv-subtitle">State transitions</span>
+                                    <span style="font-weight: 600;" th:text="${reportView.stateTransitions}">0</span>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <span class="nv-subtitle">Peak Engagement</span>
+                                    <span style="font-weight: 600;" th:text="|${reportView.peakEngagement}%|">0%</span>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <span class="nv-subtitle">Min Engagement</span>
+                                    <span style="font-weight: 600;" th:text="|${reportView.minEngagement}%|">0%</span>
+                                </div>
+                            </div>
+                        </section>
+                    </div>
+                </div>
+
+                <!-- Screenshots Gallery -->
+                <section class="nv-panel" style="margin-bottom: 2rem;">
+                    <div class="nv-panel__header">
+                        <h3>Screenshots</h3>
+                    </div>
+                    <div th:if="${reportView.screenshots == null or reportView.screenshots.isEmpty()}" class="nv-empty">
+                        <strong>No screenshots captured</strong>
+                        AI-triggered screenshots will appear here when the session records distraction or away events.
+                    </div>
+                    <div th:unless="${reportView.screenshots == null or reportView.screenshots.isEmpty()}" style="display:flex; overflow-x: auto; gap:1.5rem; padding: 0.5rem 0; scroll-snap-type: x mandatory; padding-bottom: 1rem;">
+                        <article th:each="shot : ${reportView.screenshots}" style="flex: 0 0 auto; width: 18rem; scroll-snap-align: start;">
+                            <img th:src="${shot.imageUrl}" alt="Session screenshot" style="width:100%; height: 11rem; object-fit: cover; border-radius: 0.5rem; border:1px solid var(--nv-border-color); margin-bottom:0.75rem;">
+                            <div style="font-weight: 600; font-size: 0.95rem; color: var(--nv-text-primary);" th:text="${shot.reason}">STATE_DISTRACTED</div>
+                            <div class="nv-subtitle" style="font-size: 0.85rem;" th:text="${shot.timeLabel}">00:00</div>
+                        </article>
+                    </div>
+                </section>
+                
+                <div class="nv-form-actions" style="justify-content: center; margin-top: 3rem;">
+                    <a th:href="@{/focus}" class="nv-btn nv-btn-primary">Return to Hub</a>
+                    <a th:href="${reportView.targetPath}" class="nv-btn nv-btn-secondary">Open context</a>
+                    <a th:href="@{/focus/history}" class="nv-btn nv-btn-ghost">View history</a>
+                </div>
+                
+            </div>
+        </main>
+    </div>
+</div>
+</body>
+</html>

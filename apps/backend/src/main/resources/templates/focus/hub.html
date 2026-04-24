@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body>
+<div class="nv-app-shell">
+    <div th:replace="~{fragments/layout :: appSidebar}"></div>
+
+    <div class="nv-main">
+        <div th:replace="~{fragments/layout :: appTopbar('Focus Hub', 'Start and track your study sessions natively.')}"></div>
+
+        <main class="nv-page">
+            <div th:replace="~{fragments/flash :: messages}"></div>
+
+            <div class="nv-workspace-grid nv-workspace-grid--2col" style="display: grid; grid-template-columns: 2fr 1fr; gap: 2rem;">
+                <div style="display: grid; gap: 2rem; align-content: start;">
+                    <!-- Start a Focus Session Card -->
+                    <section class="nv-card" style="padding: 3rem 2rem; text-align: center; border: 2px solid var(--nv-border-color);">
+                        <div class="nv-icon-btn" style="width: 4.5rem; height: 4.5rem; margin: 0 auto 1.5rem; background: rgba(99, 102, 241, 0.1);">
+                            <span class="material-symbols-outlined" style="font-size: 2.25rem; color: var(--nv-color-primary);">center_focus_strong</span>
+                        </div>
+                        <h2 style="font-size: 1.75rem; margin-bottom: 0.5rem;">Launch Focus Tracker</h2>
+                        <p class="nv-subtitle" style="margin-bottom: 2.5rem; max-width: 28rem; margin-left: auto; margin-right: auto; line-height: 1.5;">
+                            Start a monitored session. A standalone AI popup will open on your desktop to track distraction, fatigue, and flow in real-time.
+                        </p>
+
+                        <div th:if="${!aiAvailability.ready}" style="margin-bottom: 2rem; padding: 1rem; background: rgba(248, 113, 113, 0.08); border-radius: 0.5rem; color: var(--nv-color-danger); text-align: left; max-width: 28rem; margin-left: auto; margin-right: auto;">
+                            <strong>AI Tracker is Offline</strong>
+                            <p style="margin-top: 0.25rem; font-size: 0.9rem;" th:text="${aiAvailability.message}">Service unavailable</p>
+                            <code style="display: block; margin-top: 0.5rem; padding: 0.5rem; background: rgba(0,0,0,0.1); border-radius: 0.25rem;">cd services/ai-service && ./run.sh --api</code>
+                        </div>
+
+                        <form th:action="@{/focus/start}" method="post" style="max-width: 22rem; margin: 0 auto;">
+                            <button type="submit" class="nv-btn nv-btn-primary nv-btn-block" style="padding: 1.15rem; font-size: 1.1rem; border-radius: 999px;" th:disabled="${!aiAvailability.ready}">
+                                Start Tracking Session
+                            </button>
+                        </form>
+                    </section>
+
+                    <!-- Recent Sessions -->
+                    <section class="nv-panel">
+                        <div class="nv-panel__header">
+                            <div>
+                                <p class="nv-kicker">Session Log</p>
+                                <h3>Past 24 Hours</h3>
+                            </div>
+                            <a th:href="@{/focus/history}" class="nv-btn nv-btn-ghost btn-sm">Full history</a>
+                        </div>
+                        
+                        <div th:if="${recentSessions == null or recentSessions.isEmpty()}" class="nv-empty">
+                            <strong>No recent sessions</strong>
+                            Start a focus session to generate your first report.
+                        </div>
+
+                        <div th:if="${recentSessions != null and !recentSessions.isEmpty()}" class="nv-task-list">
+                            <article th:each="sess : ${recentSessions}" class="nv-task-row">
+                                <div class="nv-task-row__left">
+                                    <div class="nv-icon-btn" style="background: rgba(99, 102, 241, 0.1); border-color: transparent;">
+                                        <span class="material-symbols-outlined" style="color: var(--nv-color-primary);">history</span>
+                                    </div>
+                                    <div>
+                                        <div class="nv-task-row__title" th:text="${sess.targetTitle}">Target</div>
+                                        <div class="nv-task-meta" style="margin-top: 0.25rem;">
+                                            <span th:text="${#temporals.format(sess.endedAt, 'h:mm a')}">Time</span>
+                                            <span th:text="|${sess.focusDurationMinutes} min focused|">Focus</span>
+                                            <span th:text="|${sess.totalDurationMinutes} min total|">Total</span>
+                                        </div>
+                                        <p class="nv-subtitle" style="margin-top: 0.35rem;" th:text="${sess.summaryText}">Summary</p>
+                                    </div>
+                                </div>
+                                <a th:href="@{/focus/{id}/report(id=${sess.sessionId})}" class="nv-btn nv-btn-secondary btn-sm">Report</a>
+                            </article>
+                        </div>
+                    </section>
+                </div>
+
+                <aside style="display: grid; gap: 2rem; align-content: start;">
+                    <!-- Platform Status -->
+                    <section class="nv-panel">
+                        <div class="nv-panel__header">
+                            <div>
+                                <p class="nv-kicker">Connection</p>
+                                <h3>Tracker Status</h3>
+                            </div>
+                            <span class="nv-badge" th:classappend="${aiAvailability.ready} ? 'nv-badge-success' : 'nv-badge-danger'" th:text="${aiAvailability.ready} ? 'READY' : 'OFFLINE'">OFFLINE</span>
+                        </div>
+                        <div class="nv-section" th:if="${aiAvailability.ready}">
+                            <p class="nv-subtitle">The AI companion is active on your host machine and ready to accept standalone tracking sessions.</p>
+                            <div class="nv-task-meta" style="margin-top: 0.75rem; display: flex; flex-wrap: wrap; gap: 0.5rem;">
+                                <span th:if="${aiAvailability.pythonVersion != null}" th:text="|Python ${aiAvailability.pythonVersion}|">Python</span>
+                                <span>OpenCV Ready</span>
+                                <span style="font-family: monospace;">localhost:8000</span>
+                            </div>
+                        </div>
+                        <div class="nv-section" th:unless="${aiAvailability.ready}">
+                            <p class="nv-subtitle">Start the AI process manually to enable web integration and desktop overlays.</p>
+                        </div>
+                    </section>
+
+                    <!-- Metrics summary -->
+                    <section class="nv-panel">
+                        <div class="nv-panel__header">
+                            <div>
+                                <p class="nv-kicker">Analytics</p>
+                                <h3>Lifetime Stats</h3>
+                            </div>
+                        </div>
+                        <div style="display: grid; gap: 1rem; padding-top: 0.5rem;">
+                            <div class="nv-task-row" style="padding: 0; border: none;">
+                                <div class="nv-task-row__left" style="align-items: center;">
+                                    <span class="material-symbols-outlined" style="color: var(--nv-text-muted);">schedule</span>
+                                    <strong>Focused time</strong>
+                                </div>
+                                <span th:text="|${analytics.totalFocusMinutes}m|">0m</span>
+                            </div>
+                            <div class="nv-task-row" style="padding: 0; border: none;">
+                                <div class="nv-task-row__left" style="align-items: center;">
+                                    <span class="material-symbols-outlined" style="color: var(--nv-text-muted);">date_range</span>
+                                    <strong>Weekly focus</strong>
+                                </div>
+                                <span th:text="|${analytics.weeklyFocusMinutes}m|">0m</span>
+                            </div>
+                            <div class="nv-task-row" style="padding: 0; border: none;">
+                                <div class="nv-task-row__left" style="align-items: center;">
+                                    <span class="material-symbols-outlined" style="color: var(--nv-text-muted);">avg_pace</span>
+                                    <strong>Avg duration</strong>
+                                </div>
+                                <span th:text="|${#numbers.formatDecimal(analytics.averageSessionMinutes, 1, 1)}m|">0.0m</span>
+                            </div>
+                            <div class="nv-task-row" style="padding: 0; border: none;">
+                                <div class="nv-task-row__left" style="align-items: center;">
+                                    <span class="material-symbols-outlined" style="color: var(--nv-text-muted);">local_fire_department</span>
+                                    <strong>Current streak</strong>
+                                </div>
+                                <span th:text="|${analytics.currentStreakDays} days|">0</span>
+                            </div>
+                        </div>
+                    </section>
+                </aside>
+            </div>
+        </main>
+    </div>
+</div>
+</body>
+</html>

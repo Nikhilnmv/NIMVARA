@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body>
+<div class="nv-app-shell">
+    <div th:replace="~{fragments/layout :: appSidebar}"></div>
+
+    <div class="nv-main">
+        <div th:replace="~{fragments/layout :: appTopbar('Focus History', 'Review completed sessions, reports, and manual timeline markers.')}"></div>
+
+        <main class="nv-page">
+            <div th:replace="~{fragments/flash :: messages}"></div>
+            <div class="nv-breadcrumbs">
+                <a th:href="@{/focus}">Focus Hub</a>
+                <span class="material-symbols-outlined">chevron_right</span>
+                <span>History</span>
+            </div>
+
+            <div class="nv-workspace-grid nv-workspace-grid--2col" style="display: grid; grid-template-columns: 2fr 1fr; gap: 2rem;">
+                
+                <div style="display: grid; gap: 2rem; align-content: start;">
+                    <section class="nv-panel">
+                        <div class="nv-panel__header">
+                            <div>
+                                <p class="nv-kicker">Session Log</p>
+                                <h3>History</h3>
+                            </div>
+                        </div>
+
+                        <div th:if="${sessions == null or sessions.isEmpty()}" class="nv-empty">
+                            <strong>No completed sessions yet</strong>
+                            Start and finish a focus session to generate your first report.
+                        </div>
+
+                        <div th:unless="${sessions == null or sessions.isEmpty()}" class="nv-task-list">
+                            <article th:each="session : ${sessions}" class="nv-task-row">
+                                <div class="nv-task-row__left">
+                                    <div class="nv-icon-btn" style="background: rgba(99, 102, 241, 0.1); border-color: transparent;">
+                                        <span class="material-symbols-outlined" style="color: var(--nv-color-primary);">history</span>
+                                    </div>
+                                    <div>
+                                        <div class="nv-task-row__title" th:text="${session.targetTitle}">Target</div>
+                                        <div class="nv-task-meta" style="margin-top: 0.25rem; display: flex; align-items: center;">
+                                            <span th:text="${#temporals.format(session.endedAt, 'MMM dd, yyyy h:mm a')}">Date</span>
+                                            <span th:text="|${session.focusDurationMinutes} min focused|">Focus</span>
+                                            <span th:text="|${session.totalDurationMinutes} min total|">Total</span>
+                                            <span th:text="|${#numbers.formatDecimal(session.averageEngagement, 1, 0)}% avg|">95%</span>
+                                            <span th:if="${session.status.name() == 'COMPLETED'}" class="nv-badge nv-badge-success" style="padding: 0.1rem 0.4rem; font-size: 0.65rem;">COMPLETED</span>
+                                            <span th:if="${session.status.name() == 'STOP_PENDING_IMPORT'}" class="nv-badge nv-badge-warning" style="padding: 0.1rem 0.4rem; font-size: 0.65rem;">PENDING IMPORT</span>
+                                            <span th:if="${session.status.name() != 'COMPLETED' and session.status.name() != 'STOP_PENDING_IMPORT'}" class="nv-badge nv-badge-danger" style="padding: 0.1rem 0.4rem; font-size: 0.65rem;" th:text="${session.status.name()}">INCOMPLETE</span>
+                                        </div>
+                                        <p class="nv-subtitle" style="margin-top: 0.35rem;" th:text="${session.summaryText}">Summary</p>
+                                        <p th:if="${session.finalizationError != null}" class="nv-subtitle" style="margin-top: 0.35rem; color: #b91c1c;" th:text="${session.finalizationError}">Import pending</p>
+                                    </div>
+                                </div>
+                                <div class="nv-inline-form" style="gap: 0.5rem; flex-direction: column; align-items: flex-end;">
+                                    <a th:href="@{/focus/{id}/report(id=${session.sessionId})}" class="nv-btn nv-btn-secondary btn-sm" style="width: 100%; justify-content: center;">Report</a>
+                                    <form th:if="${session.status.name() == 'STOP_PENDING_IMPORT'}" th:action="@{/focus/{id}/retry-import(id=${session.sessionId})}" method="post" style="width: 100%;">
+                                        <button type="submit" class="nv-btn nv-btn-primary btn-sm" style="width: 100%; justify-content: center;">Retry import</button>
+                                    </form>
+                                    <a th:href="${session.targetPath}" class="nv-btn nv-btn-ghost btn-sm" style="width: 100%; justify-content: center;">Open context</a>
+                                </div>
+                            </article>
+                        </div>
+                    </section>
+                </div>
+
+                <aside style="display: grid; gap: 2rem; align-content: start;">
+                    <section class="nv-panel">
+                        <div class="nv-panel__header">
+                            <div>
+                                <p class="nv-kicker">Analytics</p>
+                                <h3>Total Time</h3>
+                            </div>
+                            <span class="nv-badge nv-badge-success">All Time</span>
+                        </div>
+                        <div style="font-size: 2.5rem; font-weight: 700; color: var(--nv-text-primary); margin: 1rem 0;" th:text="|${analytics.totalFocusMinutes}m|">0m</div>
+                        <div class="nv-task-meta" style="flex-wrap: wrap; gap: 0.5rem;">
+                            <span th:text="|${analytics.completedSessionCount} completed|">0 completed</span>
+                            <span th:text="|Avg ${#numbers.formatDecimal(analytics.averageSessionMinutes, 1, 1)}m|">0m</span>
+                            <span th:text="|Streak: ${analytics.currentStreakDays} days|">0</span>
+                        </div>
+                    </section>
+
+                    <section class="nv-panel">
+                        <div class="nv-panel__header">
+                            <h3>Last 7 days</h3>
+                        </div>
+                        <div class="nv-task-list">
+                            <article th:each="day : ${analytics.dailyTotals}" class="nv-task-row" style="padding: 0.75rem 0;">
+                                <div class="nv-task-row__left" style="align-items: center;">
+                                    <div style="flex: 1;">
+                                        <div class="nv-task-row__title" style="font-size: 0.9rem;" th:text="${day.label}">Mon</div>
+                                        <div class="nv-task-meta">
+                                            <span th:text="${#temporals.format(day.date, 'MMM dd')}">Apr 09</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="nv-inline-form">
+                                    <span class="nv-badge" th:classappend="${day.totalMinutes > 0} ? 'nv-badge-primary' : ''" th:text="|${day.totalMinutes}m|">0m</span>
+                                </div>
+                            </article>
+                        </div>
+                    </section>
+                </aside>
+            </div>
+        </main>
+    </div>
+</div>
+</body>
+</html>

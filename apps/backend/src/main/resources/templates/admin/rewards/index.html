@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Admin Rewards')}"></head>
+<body>
+<div class="nv-app-shell">
+    <div th:replace="~{fragments/layout :: adminSidebar}"></div>
+
+    <div class="nv-main">
+        <div th:replace="~{fragments/layout :: adminTopbar('Admin Rewards', 'Manage reward definitions that students can redeem with points.')}"></div>
+
+        <main class="nv-page">
+            <div th:replace="~{fragments/flash :: messages}"></div>
+
+            <section class="nv-page-header">
+                <div class="nv-page-header__copy">
+                    <p class="nv-kicker">Reward management</p>
+                    <h2>Reward catalog</h2>
+                    <p>Define rewards that students can purchase using earned focus points.</p>
+                </div>
+                <div class="nv-section-actions">
+                    <a th:href="@{/admin/rewards/new}" class="nv-btn nv-btn-primary">Create reward</a>
+                </div>
+            </section>
+
+            <section th:if="${#lists.isEmpty(rewards)}" class="nv-card nv-empty">
+                <strong>No rewards defined</strong>
+                Create the first reward to populate the student reward catalog.
+            </section>
+
+            <section th:unless="${#lists.isEmpty(rewards)}" class="nv-table-toolbar" style="display: flex; gap: 1rem; margin-bottom: 1rem; background: var(--nv-bg-surface-elevated); padding: 1rem; border-radius: 8px; border: 1px solid var(--nv-border-color);">
+                <div class="nv-form-group" style="margin: 0; flex-grow: 1;">
+                    <div style="position: relative;">
+                        <span class="material-symbols-outlined" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--nv-text-muted); pointer-events: none;">search</span>
+                        <input type="text" id="rewardSearch" class="nv-input" placeholder="Search rewards by name..." style="padding-left: 2.5rem;">
+                    </div>
+                </div>
+                <div class="nv-form-group" style="margin: 0; min-width: 200px;">
+                    <select id="statusFilter" class="nv-input">
+                        <option value="all">All statuses</option>
+                        <option value="true">Active</option>
+                        <option value="false">Inactive</option>
+                    </select>
+                </div>
+            </section>
+
+            <section th:unless="${#lists.isEmpty(rewards)}" class="nv-table-wrap">
+                <table class="nv-table" id="rewardsTable">
+                    <thead>
+                    <tr>
+                        <th style="width: 40%;">Reward</th>
+                        <th>Points Cost</th>
+                        <th>Status</th>
+                        <th>Created</th>
+                        <th style="text-align: right;">Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="reward : ${rewards}" class="reward-row" th:data-status="${reward.active}">
+                        <td>
+                            <strong class="reward-name" th:text="${reward.name}" style="display: block; font-size: 1.05rem; color: var(--nv-text-primary);">Reward</strong>
+                            <div class="nv-text-muted" th:text="${reward.description != null && !reward.description.isBlank() ? reward.description : 'No description'}">Description</div>
+                        </td>
+                        <td th:text="|${reward.pointsCost} pts|">50 pts</td>
+                        <td>
+                            <span th:if="${reward.active}" class="nv-badge nv-badge-success">Active</span>
+                            <span th:unless="${reward.active}" class="nv-badge nv-badge-muted">Inactive</span>
+                        </td>
+                        <td th:text="${reward.createdAt != null ? #temporals.format(reward.createdAt, 'MMM dd, yyyy') : 'Unknown'}">Date</td>
+                        <td style="text-align: right;">
+                            <div class="nv-inline-meta" style="justify-content: flex-end;">
+                                <a th:href="@{/admin/rewards/{id}/edit(id=${reward.id})}" class="nv-btn nv-btn-ghost btn-sm">Edit</a>
+                                <form th:if="${reward.active}" th:action="@{/admin/rewards/{id}/deactivate(id=${reward.id})}" method="post" class="d-inline">
+                                    <button type="submit" class="nv-btn nv-btn-secondary btn-sm" onclick="return confirm('Deactivate this reward?');">Deactivate</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr id="noResultsRow" style="display: none;">
+                        <td colspan="5" style="text-align: center; padding: 3rem 1rem; color: var(--nv-text-muted);">
+                            No rewards match your search criteria.
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <script th:inline="javascript">
+                document.addEventListener('DOMContentLoaded', function() {
+                    const searchInput = document.getElementById('rewardSearch');
+                    const statusFilter = document.getElementById('statusFilter');
+                    const rows = document.querySelectorAll('.reward-row');
+                    const noResultsRow = document.getElementById('noResultsRow');
+
+                    if (!searchInput || !statusFilter) return;
+
+                    function filterTable() {
+                        const searchTerm = searchInput.value.toLowerCase();
+                        const statusTerm = statusFilter.value;
+                        let visibleCount = 0;
+
+                        rows.forEach(row => {
+                            const name = row.querySelector('.reward-name').textContent.toLowerCase();
+                            const status = row.getAttribute('data-status'); // 'true' or 'false'
+                            
+                            const matchesSearch = name.includes(searchTerm);
+                            const matchesStatus = statusTerm === 'all' || status === statusTerm;
+
+                            if (matchesSearch && matchesStatus) {
+                                row.style.display = '';
+                                visibleCount++;
+                            } else {
+                                row.style.display = 'none';
+                            }
+                        });
+
+                        if (visibleCount === 0) {
+                            noResultsRow.style.display = '';
+                        } else {
+                            noResultsRow.style.display = 'none';
+                        }
+                    }
+
+                    searchInput.addEventListener('input', filterTable);
+                    statusFilter.addEventListener('change', filterTable);
+                });
+            </script>
+        </main>
+    </div>
+</div>
+</body>
+</html>

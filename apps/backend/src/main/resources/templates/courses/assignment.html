@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body>
+<div class="nv-app-shell">
+    <div th:replace="~{fragments/layout :: appSidebar}"></div>
+
+    <div class="nv-main">
+        <div th:replace="~{fragments/layout :: appTopbar(${assignment.title}, 'Assignment')}"></div>
+
+        <main class="nv-page">
+            <div th:replace="~{fragments/flash :: messages}"></div>
+
+            <section class="nv-page-header">
+                <div class="nv-page-header__copy">
+                    <p class="nv-kicker">Course Assignment</p>
+                    <h2 th:text="${assignment.title}">Assignment Title</h2>
+                </div>
+                <a th:href="@{/courses/{id}(id=${courseId})}" class="nv-btn nv-btn-ghost">← Back to Course</a>
+            </section>
+
+            <div class="nv-workspace-grid--2col">
+                <div class="nv-workspace-main">
+                    <!-- Assignment Details Brief -->
+                    <section class="nv-card" style="padding: 2rem; min-height: 100%;">
+                        <div style="display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 2rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--nv-border-color);">
+                            <span th:if="${assignment.maxPoints != null}" class="nv-badge nv-badge-info" th:text="|Max Points: ${assignment.maxPoints}|" style="font-size: 0.85rem; padding: 0.35rem 0.75rem;">Max Points: 100</span>
+                            <span th:if="${assignment.dueAt != null}" class="nv-badge nv-badge-muted" th:text="|Due: ${#temporals.format(assignment.dueAt, 'MMM dd, yyyy HH:mm')}|" style="font-size: 0.85rem; padding: 0.35rem 0.75rem;">Due: Apr 15, 2026</span>
+                            <span th:if="${submission != null}" class="nv-badge"
+                                  th:classappend="${submission.status.name() == 'SUBMITTED'} ? ' nv-badge-success' : ' nv-badge-muted'"
+                                  th:text="${submission.status.name() == 'SUBMITTED' ? '✓ Submitted' : submission.status}" style="font-size: 0.85rem; padding: 0.35rem 0.75rem;">Status</span>
+                            <span th:if="${submission == null}" class="nv-badge nv-badge-muted" style="font-size: 0.85rem; padding: 0.35rem 0.75rem;">Not Submitted</span>
+                        </div>
+
+                        <div th:if="${assignment.instructions}">
+                            <h4 style="margin-bottom: 1rem; color: var(--nv-text-primary); font-size: 1.1rem; display: flex; align-items: center; gap: 0.5rem;">
+                                <span class="material-symbols-outlined" style="opacity: 0.7;">description</span>
+                                Assignment Prompt
+                            </h4>
+                            <p th:text="${assignment.instructions}" style="line-height: 1.8; opacity: 0.9; white-space: pre-wrap; font-size: 1.05rem;">Assignment instructions here...</p>
+                        </div>
+                    </section>
+                </div>
+                
+                <div class="nv-workspace-sidebar">
+                    <!-- Submission Form -->
+                    <section class="nv-card" style="padding: 1.5rem; background: var(--nv-bg-surface-elevated); border: 1px solid var(--nv-color-primary);">
+                        <h3 style="margin-bottom: 1rem; font-size: 1.1rem; display: flex; align-items: center; gap: 0.5rem; color: var(--nv-text-primary);">
+                            <span class="material-symbols-outlined" style="opacity: 0.7; color: var(--nv-color-primary);">edit_square</span>
+                            Your Submission
+                        </h3>
+
+                        <form th:action="@{/courses/{cId}/assignments/{aId}/submit(cId=${courseId}, aId=${assignment.id})}" method="post">
+                            <div class="nv-form-group" style="margin-bottom: 1.5rem;">
+                                <label for="submissionText" class="nv-visually-hidden">Response</label>
+                                <textarea id="submissionText" name="submissionText" rows="12" class="nv-input"
+                                          style="width: 100%; padding: 1rem; border-radius: 8px; border: 1px solid var(--nv-border-color); background: var(--nv-bg-surface); color: var(--nv-text-primary); font-family: 'Inter', sans-serif; resize: vertical; line-height: 1.6;"
+                                          placeholder="Write your response here..."
+                                          th:text="${submission != null ? submission.submissionText : ''}"></textarea>
+                            </div>
+                            <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                                <button type="submit" class="nv-btn nv-btn-primary lg" style="width: 100%; justify-content: center;">
+                                    <span class="material-symbols-outlined" style="font-size: 1.2rem;">send</span>
+                                    <span th:text="${submission != null and submission.status.name() == 'SUBMITTED' ? 'Update Submission' : 'Submit Assignment'}">Submit</span>
+                                </button>
+                                <a th:href="@{/courses/{id}(id=${courseId})}" class="nv-btn nv-btn-ghost" style="width: 100%; justify-content: center;">Cancel</a>
+                            </div>
+                        </form>
+
+                        <!-- Previous submission timestamp -->
+                        <div th:if="${submission != null and submission.submittedAt != null}" style="margin-top: 1.5rem; font-size: 0.85rem; opacity: 0.6; text-align: center;">
+                            Last submitted on <span th:text="${#temporals.format(submission.submittedAt, 'MMM dd, yyyy HH:mm')}">Apr 08, 2026</span>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+</body>
+</html>

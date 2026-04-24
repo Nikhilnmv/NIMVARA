@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body>
+<div class="nv-error-shell">
+    <section class="nv-card" style="padding: 3rem 2rem; max-width: 500px; margin: 0 auto; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; border-top: 4px solid var(--nv-danger);">
+        <div style="width: 80px; height: 80px; border-radius: 50%; background: rgba(239, 68, 68, 0.1); color: var(--nv-danger); display: flex; align-items: center; justify-content: center; margin-bottom: 1.5rem;">
+            <span class="material-symbols-outlined" style="font-size: 2.5rem;">gpp_bad</span>
+        </div>
+        <p class="nv-kicker" style="color: var(--nv-danger);">403 Access Denied</p>
+        <h1 class="nv-title" style="font-size: 1.5rem; margin-bottom: 0.5rem; color: var(--nv-text-primary);">You do not have permission to access this page.</h1>
+        <p class="nv-subtitle" th:text="${error}" style="color: var(--nv-text-muted); margin-bottom: 2rem;">Access denied.</p>
+        <div class="nv-form-actions" style="justify-content: center; width: 100%;">
+            <a th:href="@{/dashboard}" class="nv-btn nv-btn-primary">Go to dashboard</a>
+            <a th:href="@{/}" class="nv-btn nv-btn-secondary">Home</a>
+        </div>
+    </section>
+</div>
+</body>
+</html>

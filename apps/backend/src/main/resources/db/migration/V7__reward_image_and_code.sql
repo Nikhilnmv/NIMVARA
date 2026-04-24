@@ -1,0 +1,2 @@
+ALTER TABLE rewards ADD COLUMN image_url VARCHAR(255);
+ALTER TABLE rewards ADD COLUMN reward_code VARCHAR(255);

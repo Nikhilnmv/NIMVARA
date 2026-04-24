@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Parental Consent Required')}"></head>
+<body>
+<div class="nv-auth-shell">
+    <section class="nv-auth-showcase">
+        <div class="nv-auth-showcase__card">
+            <p class="nv-kicker" style="color: rgba(255,255,255,0.72);">Safety & Privacy</p>
+            <h1>Guardian approval is required to activate this account.</h1>
+            <p>To ensure a safe learning environment, we need to verify a parent or guardian's consent before proceeding.</p>
+        </div>
+
+        <div class="nv-auth-showcase__card">
+            <strong>Privacy first</strong>
+            <p>
+                In accordance with <span th:text="${user.jurisdiction}">your local</span> regulations for students under
+                <span th:text="${ageThreshold}">13</span>, we require a verifiable guardian confirmation to guarantee digital safety.
+            </p>
+        </div>
+    </section>
+
+    <main class="nv-auth-panel">
+        <div class="nv-auth-panel__inner">
+            <div class="nv-auth-header">
+                <div th:replace="~{fragments/layout :: brandLink('/', 'Consent Gate', '')}"></div>
+
+            </div>
+
+            <section class="nv-card nv-auth-card">
+                <div class="nv-auth-header__copy">
+                    <h2>Parental consent required</h2>
+                    <p>We need a parent or guardian email to verify access for this student account.</p>
+                </div>
+
+                <div th:replace="~{fragments/flash :: messages}"></div>
+
+                <div class="nv-panel">
+                    <div class="nv-info-list">
+                        <div class="nv-balance-row">
+                            <span>Student age</span>
+                            <strong th:text="${user.age}">12</strong>
+                        </div>
+                        <div class="nv-balance-row">
+                            <span>Region</span>
+                            <strong th:text="${user.jurisdiction}">US</strong>
+                        </div>
+                        <div class="nv-balance-row">
+                            <span>Consent threshold</span>
+                            <strong th:text="|${ageThreshold} years|">13 years</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <form th:action="@{/consent/request}" method="post" class="nv-section">
+                    <div class="nv-field">
+                        <label class="nv-label" for="parentEmail">Parent or guardian email</label>
+                        <input class="nv-input" type="email" id="parentEmail" name="parentEmail" placeholder="parent@example.com" required>
+                        <p class="nv-help">A verification code will be sent to this address.</p>
+                    </div>
+
+                    <label class="nv-field">
+                        <span class="nv-label">Confirmation</span>
+                        <span class="nv-help">
+                            <input type="checkbox" id="consentAgreement" required>
+                            I confirm that this email belongs to the student’s parent or legal guardian.
+                        </span>
+                    </label>
+
+                    <button type="submit" class="nv-btn nv-btn-primary nv-btn-block">Send verification code</button>
+                </form>
+            </section>
+
+            <p class="nv-auth-footer">
+                Need to exit this account?
+                <a th:href="@{/logout}">Sign out</a>
+            </p>
+        </div>
+    </main>
+</div>
+</body>
+</html>

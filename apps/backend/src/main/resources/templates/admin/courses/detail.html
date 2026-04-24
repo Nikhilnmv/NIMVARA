@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body>
+<div class="nv-app-shell">
+    <div th:replace="~{fragments/layout :: adminSidebar}"></div>
+
+    <div class="nv-main">
+        <div th:replace="~{fragments/layout :: adminTopbar(${course.title}, 'Course summary and aggregate metrics.')}"></div>
+
+        <main class="nv-page">
+            <div th:replace="~{fragments/flash :: messages}"></div>
+
+            <section class="nv-page-header">
+                <div class="nv-page-header__copy">
+                    <p class="nv-kicker">Course detail</p>
+                    <h2 th:text="${course.title}">Course Title</h2>
+                    <p th:if="${course.shortDescription != null}" th:text="${course.shortDescription}">Short description</p>
+                </div>
+                <div class="nv-section-actions">
+                    <a th:href="@{/admin/courses/{id}/edit(id=${course.id})}" class="nv-btn nv-btn-secondary">Edit course</a>
+                    <a th:href="@{/admin/courses}" class="nv-btn nv-btn-ghost">Back to list</a>
+                </div>
+            </section>
+
+            <!-- Metrics grid -->
+            <section class="nv-metrics-grid">
+                <article class="nv-card nv-metric-card">
+                    <div class="nv-metric-card__header">
+                        <div class="nv-metric-card__icon"><span class="material-symbols-outlined">groups</span></div>
+                        <span class="nv-badge"
+                              th:classappend="${course.publishStatus.name() == 'PUBLISHED'} ? ' nv-badge-success' : (${course.publishStatus.name() == 'DRAFT'} ? ' nv-badge-warning' : ' nv-badge-muted')"
+                              th:text="${#strings.capitalize(#strings.toLowerCase(course.publishStatus.name()))}">Draft</span>
+                    </div>
+                    <div class="nv-stat-value" th:text="${course.enrollmentCount}">0</div>
+                    <div class="nv-metric-card__label">Enrolled students</div>
+                </article>
+
+                <article class="nv-card nv-metric-card">
+                    <div class="nv-metric-card__header">
+                        <div class="nv-metric-card__icon"><span class="material-symbols-outlined">star</span></div>
+                        <span class="nv-badge nv-badge-success" th:text="${course.ratingCount + ' ratings'}">0 ratings</span>
+                    </div>
+                    <div class="nv-stat-value" th:text="${course.ratingCount > 0 ? #numbers.formatDecimal(course.avgRating, 1, 1) : '—'}">—</div>
+                    <div class="nv-metric-card__label">Average rating</div>
+                </article>
+
+                <article class="nv-card nv-metric-card">
+                    <div class="nv-metric-card__header">
+                        <div class="nv-metric-card__icon"><span class="material-symbols-outlined">library_books</span></div>
+                    </div>
+                    <div class="nv-stat-value" th:text="${course.sectionCount}">0</div>
+                    <div class="nv-metric-card__label">Sections</div>
+                </article>
+
+                <article class="nv-card nv-metric-card">
+                    <div class="nv-metric-card__header">
+                        <div class="nv-metric-card__icon"><span class="material-symbols-outlined">play_lesson</span></div>
+                    </div>
+                    <div class="nv-stat-value" th:text="${course.lessonCount}">0</div>
+                    <div class="nv-metric-card__label">Lessons</div>
+                </article>
+            </section>
+
+            <!-- Course details -->
+            <section class="nv-section" style="margin-top: 1.5rem;">
+                <div class="nv-card">
+                    <h3 style="margin-bottom: 1rem;">Course details</h3>
+                    <div class="nv-detail-grid">
+                        <div class="nv-detail-row">
+                            <span class="nv-detail-label">Slug</span>
+                            <span class="nv-detail-value" th:text="${course.slug}">course-slug</span>
+                        </div>
+                        <div class="nv-detail-row">
+                            <span class="nv-detail-label">Created</span>
+                            <span class="nv-detail-value" th:text="${course.createdAt != null ? #temporals.format(course.createdAt, 'MMM dd, yyyy HH:mm') : '—'}">Apr 01, 2025</span>
+                        </div>
+                        <div class="nv-detail-row">
+                            <span class="nv-detail-label">Last updated</span>
+                            <span class="nv-detail-value" th:text="${course.updatedAt != null ? #temporals.format(course.updatedAt, 'MMM dd, yyyy HH:mm') : '—'}">Apr 01, 2025</span>
+                        </div>
+                    </div>
+
+                    <div th:if="${course.description != null and !#strings.isEmpty(course.description)}" style="margin-top: 1.5rem;">
+                        <h4 style="margin-bottom: 0.5rem;">Full description</h4>
+                        <p th:text="${course.description}" style="color: var(--nv-text-secondary); line-height: 1.6;">Description text</p>
+                    </div>
+                </div>
+            <!-- Course Curriculum Content -->
+            <section class="nv-section" style="margin-top: 2rem;">
+                <div class="nv-card">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                        <h3 style="margin: 0;">Curriculum</h3>
+                        <a th:href="@{/admin/courses/{id}/sections/new(id=${course.id})}" class="nv-btn nv-btn-success nv-btn-sm">+ Add Section</a>
+                    </div>
+
+                    <div th:if="${tree.sections.empty}" class="nv-empty-state">
+                        <span class="material-symbols-outlined">auto_awesome_mosaic</span>
+                        <p>No content yet. Create a section to start building the curriculum.</p>
+                    </div>
+
+                    <div th:each="section : ${tree.sections}" class="nv-curriculum-section">
+                        <div class="nv-curriculum-section-header">
+                            <div>
+                                <h4 th:text="${section.title}">Section Title</h4>
+                                <p th:if="${section.description}" th:text="${section.description}">Desc</p>
+                            </div>
+                            <div class="nv-section-actions">
+                                <a th:href="@{/admin/courses/{id}/sections/{sid}/lessons/new(id=${course.id}, sid=${section.id})}" class="nv-btn nv-btn-secondary nv-btn-sm">+ Add Lesson</a>
+                            </div>
+                        </div>
+
+                        <div th:if="${section.lessons.empty}" style="padding: 1rem; color: var(--nv-text-muted); font-size: 0.875rem;">
+                            No lessons in this section.
+                        </div>
+
+                        <div class="nv-curriculum-lesson" th:each="lesson : ${section.lessons}">
+                            <div class="nv-curriculum-lesson-header">
+                                <span class="material-symbols-outlined" style="color: var(--nv-primary);">play_circle</span>
+                                <div>
+                                    <h5 th:text="${lesson.title}">Lesson Title</h5>
+                                    <div class="nv-lesson-meta" th:if="${lesson.estimatedMinutes}">
+                                        <span th:text="${lesson.estimatedMinutes + ' min'}">10 min</span>
+                                    </div>
+                                </div>
+                                <div style="margin-left: auto; display: flex; gap: 0.5rem;">
+                                    <a th:href="@{/admin/courses/{id}/lessons/{lid}/materials/new(id=${course.id}, lid=${lesson.id})}" class="nv-btn nv-btn-ghost nv-btn-sm">Add Material</a>
+                                    <a th:href="@{/admin/courses/{id}/lessons/{lid}/assignments/new(id=${course.id}, lid=${lesson.id})}" class="nv-btn nv-btn-ghost nv-btn-sm">Add Assignment</a>
+                                </div>
+                            </div>
+                            
+                            <div class="nv-lesson-contents" th:if="${!lesson.items.empty or !lesson.assignments.empty}">
+                                <ul style="list-style: none; padding: 0.5rem 0 0 2rem; margin: 0; display: flex; flex-direction: column; gap: 0.5rem;">
+                                    <li th:each="item : ${lesson.items}" style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.875rem;">
+                                        <span class="material-symbols-outlined" style="font-size: 1rem; color: var(--nv-text-muted);">description</span>
+                                        <a th:href="@{/{path}(path=${item.url})}" th:text="${item.title}" target="_blank" style="color: var(--nv-primary); text-decoration: none;">Material</a>
+                                        <span style="color: var(--nv-text-muted); font-size: 0.75rem;" th:if="${item.isFile()}" th:text="${'(' + item.originalFileName + ')'}">(file.pdf)</span>
+                                    </li>
+                                    <li th:each="assn : ${lesson.assignments}" style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.875rem;">
+                                        <span class="material-symbols-outlined" style="font-size: 1rem; color: var(--nv-warning);">assignment</span>
+                                        <span th:text="${assn.title}">Assignment</span>
+                                        <span class="nv-badge nv-badge-warning" style="font-size: 0.65rem;" th:text="${assn.maxPoints + ' pts'}">100 pts</span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body>
+<div class="nv-app-shell">
+    <div th:replace="~{fragments/layout :: appSidebar}"></div>
+
+    <div class="nv-main">
+        <div th:replace="~{fragments/layout :: appTopbar('Active Focus Session', 'Stay centered on your current task.')}"></div>
+
+        <main class="nv-page">
+            <div th:replace="~{fragments/flash :: messages}"></div>
+
+            <div class="nv-workspace-grid nv-workspace-grid--2col" style="display: grid; grid-template-columns: 2fr 1fr; gap: 2rem;">
+                <div style="display: grid; gap: 2rem; align-content: start;">
+                    <!-- Control Deck -->
+                    <section class="nv-card" style="padding: 4rem 2rem; text-align: center; border: 2px solid var(--nv-border-color); display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 25rem;">
+                        <p class="nv-kicker" style="font-size: 1rem; margin-bottom: 1rem; color: var(--nv-color-primary);">Live Tracking Active</p>
+                        
+                        <div th:if="${focusSession.finalizationError != null}" style="margin-bottom: 2rem; padding: 1rem; background: rgba(248, 113, 113, 0.08); border-radius: 0.5rem; color: var(--nv-color-danger); text-align: left; max-width: 28rem; width: 100%;">
+                            <div class="nv-inline-meta" style="margin-bottom: 0.5rem;">
+                                <span>Session recovery required</span>
+                                <strong th:text="${focusSession.status.name()}">STOP_FAILED</strong>
+                            </div>
+                            <p style="font-size: 0.9rem;" th:text="${focusSession.finalizationError}">AI stop failed.</p>
+                        </div>
+                        
+                        <!-- Massive Timer -->
+                        <div class="nv-session-panel__timer" id="sessionTimer" th:attr="data-session-start=${focusSession.startedAt}" style="font-size: 5rem; line-height: 1; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--nv-text-primary); margin-bottom: 3rem;">00:00:00</div>
+                        
+                        <form th:action="@{/focus/{id}/stop(id=${focusSession.id})}" method="post" style="width: 100%; max-width: 22rem;">
+                            <button type="submit" class="nv-btn nv-btn-danger nv-btn-block" style="padding: 1.25rem; font-size: 1.15rem; border-radius: 999px;">
+                                <span class="material-symbols-outlined" style="font-size: 1.5rem;">stop_circle</span>
+                                <span>End Focus Session</span>
+                            </button>
+                        </form>
+                    </section>
+                </div>
+
+                <aside style="display: grid; gap: 2rem; align-content: start;">
+                    <!-- Context Box -->
+                    <section class="nv-panel">
+                        <div class="nv-panel__header">
+                            <div>
+                                <p class="nv-kicker">Target</p>
+                                <h3 th:text="${target.title}">Module Title</h3>
+                            </div>
+                        </div>
+                        <div class="nv-section">
+                            <p class="nv-subtitle" th:text="${target.subtitle}">Continuous study monitoring is running.</p>
+                            <div class="nv-form-actions" style="margin-top: 1rem;">
+                                <a th:href="${target.path}" class="nv-btn nv-btn-secondary btn-sm"
+                                   th:text="${target.contextType != null and target.contextType.name() == 'STANDALONE'} ? 'Back to Focus Hub' : 'Open context'">Open context</a>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Feedback Metrics -->
+                    <section class="nv-panel" th:attr="data-live-url=@{/focus/{id}/live(id=${focusSession.id})}">
+                        <div class="nv-panel__header">
+                            <div>
+                                <p class="nv-kicker">AI Engine</p>
+                                <h3>Live Telemetry</h3>
+                            </div>
+                            <span class="nv-badge nv-badge-success"><span class="material-symbols-outlined" style="font-size:0.9rem; margin-right: 0.25rem;">sync</span>Syncing</span>
+                        </div>
+                        <div style="display: grid; gap: 1rem; padding-top: 0.5rem;" class="nv-session-panel__feedback">
+                            <div class="nv-task-row" style="padding: 0; border: none;">
+                                <div class="nv-task-row__left" style="align-items: center;">
+                                    <strong>Current state</strong>
+                                </div>
+                                <span id="liveState" class="nv-badge" style="background: rgba(99, 102, 241, 0.1); color: var(--nv-color-primary);" th:text="${#strings.capitalize(#strings.toLowerCase(focusSession.engagementState.name()))}">Focused</span>
+                            </div>
+                            <div class="nv-task-row" style="padding: 0; border: none;">
+                                <div class="nv-task-row__left" style="align-items: center;">
+                                    <strong>State score</strong>
+                                </div>
+                                <span id="liveScore" th:text="|${focusSession.engagementState.score}%|">95%</span>
+                            </div>
+                            <div class="nv-task-row" style="padding: 0; border: none;">
+                                <div class="nv-task-row__left" style="align-items: center;">
+                                    <strong>Tracked focus</strong>
+                                </div>
+                                <span id="liveFocusMinutes">0 min</span>
+                            </div>
+                            <div class="nv-task-row" style="padding: 0; border: none;">
+                                <div class="nv-task-row__left" style="align-items: center;">
+                                    <strong>Average engagement</strong>
+                                </div>
+                                <span id="liveAverage">0%</span>
+                            </div>
+                            <div style="padding: 0.75rem; background: rgba(0,0,0,0.1); border-radius: 0.5rem; margin-top: 0.5rem;">
+                                <p class="nv-subtitle" id="liveMessage" th:text="${focusSession.engagementState.feedback}">You're in flow. Keep going.</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Popup connectivity -->
+                    <section class="nv-panel">
+                        <div class="nv-panel__header">
+                            <div>
+                                <p class="nv-kicker">Popup window</p>
+                                <h3 id="liveMonitorVisibility" style="font-size: 1rem;">Connecting</h3>
+                            </div>
+                        </div>
+                        <div class="nv-section">
+                            <p class="nv-subtitle" style="margin-bottom: 1rem;">A separate OS window contains the face-tracking AI overlays.</p>
+                            <form th:action="@{/focus/{sessionId}/engagement(sessionId=${focusSession.id})}" method="post" class="nv-field" style="margin-bottom: 0;">
+                                <input type="hidden" name="returnTo" value="/focus/active">
+                                <label class="nv-label sr-only" for="engagementState">Manual marker</label>
+                                <select class="nv-select" id="engagementState" name="engagementState" onchange="this.form.submit()">
+                                    <option value="" disabled selected>Add manual override marker...</option>
+                                    <option value="FOCUSED">Mark as Focused</option>
+                                    <option value="NORMAL">Mark as Normal</option>
+                                    <option value="TIRED">Mark as Tired</option>
+                                    <option value="DROWSY">Mark as Drowsy</option>
+                                    <option value="DISTRACTED">Mark as Distracted</option>
+                                    <option value="AWAY">Mark as Away</option>
+                                </select>
+                            </form>
+                        </div>
+                    </section>
+                </aside>
+            </div>
+        </main>
+    </div>
+</div>
+</body>
+<script th:inline="javascript">
+    (function () {
+        const panel = document.querySelector("[data-live-url]");
+        if (!panel) return;
+        const liveUrl = panel.getAttribute("data-live-url");
+        const stateNode = document.getElementById("liveState");
+        const scoreNode = document.getElementById("liveScore");
+        const focusNode = document.getElementById("liveFocusMinutes");
+        const avgNode = document.getElementById("liveAverage");
+        const messageNode = document.getElementById("liveMessage");
+        const monitorVisibilityNode = document.getElementById("liveMonitorVisibility");
+
+        async function refreshLiveState() {
+            try {
+                const response = await fetch(liveUrl, {headers: {"Accept": "application/json"}});
+                if (!response.ok) return;
+                const live = await response.json();
+                stateNode.textContent = (live.currentState || "UNKNOWN").toLowerCase().replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+                scoreNode.textContent = `${live.currentScore ?? 0}%`;
+                focusNode.textContent = `${live.trackedFocusMinutes ?? 0} min`;
+                avgNode.textContent = `${Math.round(live.averageEngagement ?? 0)}%`;
+                messageNode.textContent = live.message || "AI tracking is active.";
+                monitorVisibilityNode.textContent = live.monitorVisible ? "Open" : (live.aiConnected ? "Reopening" : "Unavailable");
+            } catch (_error) {
+                // Keep the last rendered values when AI polling fails temporarily.
+            }
+        }
+
+        refreshLiveState();
+        window.setInterval(refreshLiveState, 5000);
+    })();
+</script>
+</html>

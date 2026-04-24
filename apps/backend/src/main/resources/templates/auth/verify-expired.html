@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Link Expired')}"></head>
+<body>
+<div class="nv-auth-shell">
+    <section class="nv-auth-showcase">
+        <div class="nv-auth-showcase__card">
+            <p class="nv-kicker" style="color: rgba(255,255,255,0.72);">Link Expired</p>
+            <h1>Your secure access token has timed out.</h1>
+            <p>To protect your account, verification links automatically expire after 24 hours.</p>
+        </div>
+
+        <div class="nv-auth-showcase__card">
+            <strong>Easy to resolve</strong>
+            <p>Request a fresh verification link and we will send you a new secure token immediately.</p>
+        </div>
+    </section>
+
+    <main class="nv-auth-panel">
+        <div class="nv-auth-panel__inner">
+            <div class="nv-auth-header">
+                <div th:replace="~{fragments/layout :: brandLink('/', 'Link Expired', '')}"></div>
+
+            </div>
+
+            <section class="nv-card nv-auth-card">
+                <div class="nv-auth-header__copy">
+                    <h2>⏰ Verification Link Expired</h2>
+                    <p>This link is no longer valid.</p>
+                </div>
+
+                <div class="nv-alert nv-alert-warning">
+                    <strong>Link expired after 24 hours</strong>
+                    <p class="nv-alert__meta">
+                        For your security, email verification links expire after 24 hours. 
+                        Request a new verification email to continue.
+                    </p>
+                </div>
+
+                <div class="nv-section">
+                    <div class="nv-info-list">
+                        <div class="nv-outline-link">
+                            <strong>🔄 Get New Link</strong>
+                            <small>We'll send a fresh verification link to your email</small>
+                        </div>
+
+                        <div class="nv-outline-link">
+                            <strong>⏱️ Valid for 24 Hours</strong>
+                            <small>The new link will be valid for another 24 hours</small>
+                        </div>
+
+                        <div class="nv-outline-link">
+                            <strong>📧 Check Spam Folder</strong>
+                            <small>Sometimes emails end up in spam or junk folders</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="nv-section">
+                    <a th:href="@{/resend-verification}" class="nv-btn nv-btn-primary nv-btn-block">
+                        Send New Verification Email
+                    </a>
+                    <a th:href="@{/login}" class="nv-btn nv-btn-secondary nv-btn-block">
+                        Back to Login
+                    </a>
+                </div>
+            </section>
+
+            <p class="nv-auth-footer">
+                Already verified?
+                <a th:href="@{/login}">Sign in</a>
+            </p>
+        </div>
+    </main>
+</div>
+</body>
+</html>

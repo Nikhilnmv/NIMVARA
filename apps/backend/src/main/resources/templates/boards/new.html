@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body>
+<div class="nv-app-shell">
+    <div th:replace="~{fragments/layout :: appSidebar}"></div>
+
+    <div class="nv-main">
+        <div th:replace="~{fragments/layout :: appTopbar(${pageTitle}, 'Create a new learning workspace for one subject, exam, or project stream.')}"></div>
+
+        <main class="nv-page">
+            <div class="nv-module-form-shell">
+                <section class="nv-card nv-module-form-card">
+                    <div class="nv-page-header__copy">
+                        <p class="nv-kicker">New module</p>
+                        <h2>Create a focused study space</h2>
+                        <p>Each module becomes the home for your notes, reference files, and next-step tasks for one topic.</p>
+                    </div>
+
+                    <form th:action="@{/boards}" th:object="${board}" method="post" class="nv-module-form">
+                        <div class="nv-field">
+                            <label class="nv-label" for="title">Module title</label>
+                            <input class="nv-input" type="text" id="title" th:field="*{title}" placeholder="e.g. Database Systems" required>
+                            <span class="nv-error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></span>
+                        </div>
+
+                        <div class="nv-field">
+                            <label class="nv-label" for="description">What will this module hold?</label>
+                            <textarea class="nv-textarea" id="description" th:field="*{description}" placeholder="Summarize the purpose, exam, project, or topic this module supports."></textarea>
+                            <span class="nv-error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></span>
+                        </div>
+
+                        <div class="nv-form-actions">
+                            <a th:href="@{/boards}" class="nv-btn nv-btn-secondary">Cancel</a>
+                            <button type="submit" class="nv-btn nv-btn-primary">Create module</button>
+                        </div>
+                    </form>
+                </section>
+
+                <aside class="nv-card nv-module-form-aside">
+                    <p class="nv-kicker">What belongs here</p>
+                    <h3>Use one module per learning goal</h3>
+                    <ul class="nv-balance-list">
+                        <li class="nv-balance-row"><span>Notes and study outline</span><strong>Primary</strong></li>
+                        <li class="nv-balance-row"><span>Files and references</span><strong>Support</strong></li>
+                        <li class="nv-balance-row"><span>Next-step tasks</span><strong>Progress</strong></li>
+                    </ul>
+                    <p class="nv-subtitle">Keep module titles specific enough that you can understand them instantly from the modules list.</p>
+                </aside>
+            </div>
+        </main>
+    </div>
+</div>
+</body>
+</html>

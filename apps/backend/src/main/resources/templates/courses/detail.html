@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body>
+<div class="nv-app-shell">
+    <div th:replace="~{fragments/layout :: appSidebar}"></div>
+
+    <div class="nv-main">
+        <div th:replace="~{fragments/layout :: appTopbar(${course.title}, 'Course overview')}"></div>
+
+        <main class="nv-page">
+            <div th:replace="~{fragments/flash :: messages}"></div>
+
+            <section class="nv-page-header">
+                <div class="nv-page-header__copy">
+                    <p class="nv-kicker">Course Profile</p>
+                    <h2 th:text="${course.title}">Course Title</h2>
+                    <p th:if="${course.shortDescription}" th:text="${course.shortDescription}">Short description here.</p>
+                </div>
+                <div>
+                    <a th:href="@{/courses}" class="nv-btn nv-btn-ghost">← Back to Catalog</a>
+                </div>
+            </section>
+            
+            <div class="nv-workspace-grid--2col">
+                <div class="nv-workspace-main">
+                    <!-- Course Description -->
+                    <section th:if="${course.description}" class="nv-card" style="margin-bottom: 2rem; padding: 2rem;">
+                        <h3 style="margin-bottom: 1rem; color: var(--nv-text-primary);">About This Course</h3>
+                        <p th:text="${course.description}" style="line-height: 1.8; opacity: 0.85; white-space: pre-wrap;">Full description...</p>
+                    </section>
+                    
+                    <!-- Enrollment Gate for Content -->
+                    <section th:if="${!course.enrolled}" class="nv-card nv-enrollment-gate" style="text-align: center; padding: 4rem 2rem;">
+                        <span class="material-symbols-outlined" style="font-size: 3rem; opacity: 0.4;">lock</span>
+                        <h3 style="margin-top: 1rem; color: var(--nv-text-primary);">Enroll to Access Course Content</h3>
+                        <p style="opacity: 0.7; margin-bottom: 2rem; max-width: 400px; margin-left: auto; margin-right: auto;">Join this course to view lessons, read materials, and submit assignments.</p>
+                        <form th:action="@{/courses/{id}/enroll(id=${course.id})}" method="post">
+                            <button type="submit" class="nv-btn nv-btn-primary" style="font-size: 1.1rem; padding: 0.75rem 2rem;">Enroll Now</button>
+                        </form>
+                    </section>
+                    
+                    <!-- Curriculum (Enrolled Only) -->
+                    <section class="nv-curriculum-container" th:if="${course.enrolled and course.contentTree != null}">
+                        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem;">
+                            <h3 style="display: flex; align-items: center; gap: 0.5rem; color: var(--nv-text-primary);">
+                                <span class="material-symbols-outlined" style="opacity: 0.7;">menu_book</span>
+                                Curriculum
+                            </h3>
+                        </div>
+
+                        <div th:if="${#lists.isEmpty(course.contentTree.sections())}" class="nv-empty" style="padding: 3rem; text-align: center; opacity: 0.6; border: 1px dashed var(--nv-border-color); border-radius: 12px;">
+                            <span class="material-symbols-outlined" style="font-size: 2rem; margin-bottom: 1rem; opacity: 0.5;">inventory_2</span>
+                            <p>No content has been added to this course yet.</p>
+                        </div>
+
+                        <div th:each="section : ${course.contentTree.sections()}" class="nv-card nv-curriculum-section" style="margin-bottom: 1rem; border: 1px solid var(--nv-border-color); box-shadow: none;">
+                            <div class="nv-curriculum-section__header" style="background: var(--nv-bg-surface-elevated); border-bottom: 1px solid var(--nv-border-color); padding: 1.25rem 1.5rem;">
+                                <h4 th:text="${section.title()}" style="margin: 0; font-size: 1.1rem;">Section Title</h4>
+                                <small th:if="${section.description()}" th:text="${section.description()}" style="opacity: 0.7; display: block; margin-top: 0.25rem;"></small>
+                            </div>
+
+                            <div th:if="${#lists.isEmpty(section.lessons())}" style="padding: 1rem 1.5rem; opacity: 0.5; font-size: 0.9em;">
+                                No lessons in this section.
+                            </div>
+
+                            <div th:each="lesson : ${section.lessons()}" class="nv-curriculum-lesson" style="border-bottom: 1px solid var(--nv-border-color); padding: 1.5rem;">
+                                <div class="nv-curriculum-lesson__header" style="display: flex; align-items: flex-start; gap: 1rem; margin-bottom: 1rem;">
+                                    <!-- Lesson completion toggle -->
+                                    <form th:action="@{/courses/{cId}/lessons/{lId}/toggle(cId=${course.id}, lId=${lesson.id()})}" method="post" style="margin: 0; flex-shrink: 0;">
+                                        <button type="submit" class="nv-lesson-check"
+                                                th:classappend="${course.lessonProgressMap != null and course.lessonProgressMap.containsKey(lesson.id()) and course.lessonProgressMap.get(lesson.id())} ? ' nv-lesson-check--done' : ''"
+                                                th:title="${course.lessonProgressMap != null and course.lessonProgressMap.containsKey(lesson.id()) and course.lessonProgressMap.get(lesson.id())} ? 'Mark incomplete' : 'Mark complete'">
+                                            <span class="material-symbols-outlined"
+                                                  th:text="${course.lessonProgressMap != null and course.lessonProgressMap.containsKey(lesson.id()) and course.lessonProgressMap.get(lesson.id())} ? 'check_circle' : 'radio_button_unchecked'">radio_button_unchecked</span>
+                                        </button>
+                                    </form>
+                                    <div style="flex: 1;">
+                                        <div style="display: flex; justify-content: space-between; align-items: baseline;">
+                                            <strong th:text="${lesson.title()}" style="font-size: 1.05rem; color: var(--nv-text-primary);">Lesson Title</strong>
+                                            <span th:if="${lesson.estimatedMinutes() != null}" class="nv-badge nv-badge-muted" th:text="|${lesson.estimatedMinutes()} min|" style="font-size: 0.75rem;"></span>
+                                        </div>
+                                        <p th:if="${lesson.description()}" th:text="${lesson.description()}" class="nv-curriculum-lesson__desc" style="margin-top: 0.5rem; opacity: 0.8; font-size: 0.9rem;"></p>
+                                    </div>
+                                </div>
+
+                                <div style="padding-left: 2.75rem; display: flex; flex-direction: column; gap: 0.5rem;">
+                                    <!-- Content Items -->
+                                    <div th:each="item : ${lesson.items()}" class="nv-curriculum-item" style="display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem; background: var(--nv-bg-surface-elevated); border-radius: 8px; border: 1px solid var(--nv-border-color); transition: all 0.2s;">
+                                        <span class="material-symbols-outlined" th:text="${item.type().name() == 'VIDEO' ? 'play_circle' : (item.type().name() == 'TEXT' ? 'article' : (item.type().name() == 'LINK' ? 'link' : 'description'))}" style="font-size: 1.25rem; color: var(--nv-color-primary); opacity: 0.8;"></span>
+                                        <a th:href="@{/courses/{cId}/content/{iId}(cId=${course.id}, iId=${item.id()})}" th:text="${item.title()}" class="nv-curriculum-item__link" style="flex: 1; text-decoration: none; font-weight: 500;">Item</a>
+                                        <span class="nv-badge" style="font-size: 0.65rem;" th:text="${item.type()}">FILE</span>
+                                    </div>
+
+                                    <!-- Assignments with status -->
+                                    <div th:each="assn : ${lesson.assignments()}" class="nv-curriculum-item nv-curriculum-item--assignment" style="display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem; background: var(--nv-bg-surface-elevated); border-radius: 8px; border: 1px solid var(--nv-border-color); border-left: 3px solid var(--nv-color-info); transition: all 0.2s;">
+                                        <span class="material-symbols-outlined" style="font-size: 1.25rem; color: var(--nv-color-info); opacity: 0.8;">assignment</span>
+                                        <a th:href="@{/courses/{cId}/assignments/{aId}(cId=${course.id}, aId=${assn.id()})}" th:text="${assn.title()}" class="nv-curriculum-item__link" style="flex: 1; text-decoration: none; font-weight: 500;">Assignment</a>
+                                        
+                                        <span th:if="${assn.maxPoints() != null}" class="nv-badge nv-badge-info" style="font-size: 0.65rem;" th:text="|${assn.maxPoints()} pts|">100 pts</span>
+                                        
+                                        <!-- Assignment status badge -->
+                                        <span th:if="${course.assignmentStatusMap != null and course.assignmentStatusMap.containsKey(assn.id())}"
+                                              class="nv-badge" style="font-size: 0.65rem;"
+                                              th:classappend="${course.assignmentStatusMap.get(assn.id()) == 'SUBMITTED'} ? ' nv-badge-success' : ' nv-badge-muted'"
+                                              th:text="${course.assignmentStatusMap.get(assn.id()) == 'SUBMITTED' ? '✓ Submitted' : 'Not Submitted'}">Status</span>
+                                        <span th:if="${course.assignmentStatusMap == null or !course.assignmentStatusMap.containsKey(assn.id())}"
+                                              class="nv-badge nv-badge-muted" style="font-size: 0.65rem;">Not Submitted</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+                
+                <div class="nv-workspace-sidebar">
+                    <!-- Action & Progress Panel -->
+                    <div class="nv-card" style="padding: 1.5rem;">
+                        <h4 style="margin-top: 0; margin-bottom: 1.5rem; color: var(--nv-text-primary);">Course Status</h4>
+                        
+                        <div th:if="${!course.enrolled}">
+                            <form th:action="@{/courses/{id}/enroll(id=${course.id})}" method="post">
+                                <button type="submit" class="nv-btn nv-btn-primary lg" style="width: 100%; justify-content: center; margin-bottom: 1rem;">Enroll Now</button>
+                            </form>
+                            <p style="font-size: 0.85rem; opacity: 0.7; text-align: center; margin: 0;">Enrollment is free for registered students.</p>
+                        </div>
+                        
+                        <div th:if="${course.enrolled}">
+                            <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem; color: var(--nv-success);">
+                                <span class="material-symbols-outlined">check_circle</span>
+                                <span style="font-weight: 600;">Enrolled</span>
+                            </div>
+                            
+                            <!-- Overall Progress -->
+                            <div style="margin-bottom: 1.5rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--nv-border-color);">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                                    <span style="font-size: 0.9rem; font-weight: 500;">Progress</span>
+                                    <span class="nv-badge nv-badge-info" th:text="|${#numbers.formatDecimal(course.progressPercent, 1, 1)}%|">0%</span>
+                                </div>
+                                <div class="nv-progress-bar">
+                                    <div class="nv-progress-bar__fill" th:style="|width: ${course.progressPercent}%; background: var(--nv-color-primary);|"></div>
+                                </div>
+                            </div>
+                            
+                            <a th:href="@{/focus}" class="nv-btn nv-btn-secondary" style="width: 100%; justify-content: center;">
+                                <span class="material-symbols-outlined">center_focus_strong</span>
+                                Focus Mode
+                            </a>
+                        </div>
+                    </div>
+                    
+                    <!-- Quick Stats Panel -->
+                    <div class="nv-card" style="padding: 0;">
+                        <div style="padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--nv-border-color); background: var(--nv-bg-surface-elevated);">
+                            <h4 style="margin: 0; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.5px; opacity: 0.7;">Course Data</h4>
+                        </div>
+                        <ul style="list-style: none; margin: 0; padding: 0;">
+                            <li style="padding: 1rem 1.5rem; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--nv-border-color);">
+                                <div style="display: flex; align-items: center; gap: 0.75rem; opacity: 0.8;">
+                                    <span class="material-symbols-outlined" style="font-size: 1.2rem;">group</span>
+                                    <span>Students</span>
+                                </div>
+                                <strong th:text="${course.enrollmentCount}">0</strong>
+                            </li>
+                            <li style="padding: 1rem 1.5rem; display: flex; align-items: center; justify-content: space-between;">
+                                <div style="display: flex; align-items: center; gap: 0.75rem; opacity: 0.8;">
+                                    <span class="material-symbols-outlined" style="font-size: 1.2rem; color: #fbbf24;" th:if="${course.avgRating > 0}">star</span>
+                                    <span class="material-symbols-outlined" style="font-size: 1.2rem;" th:if="${course.avgRating == 0}">star</span>
+                                    <span>Student Rating</span>
+                                </div>
+                                <span>
+                                    <strong th:if="${course.avgRating > 0}" th:text="${#numbers.formatDecimal(course.avgRating, 1, 1)}">4.5</strong>
+                                    <span th:if="${course.avgRating == 0}" class="nv-badge nv-badge-muted">New</span>
+                                </span>
+                            </li>
+                            <li th:if="${course.ratingCount > 0}" style="padding: 0 1.5rem 1rem 1.5rem; font-size: 0.8rem; text-align: right; opacity: 0.6;">
+                                Based on <span th:text="${course.ratingCount}">0</span> reviews
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Admin Overview')}"></head>
+<body>
+<div class="nv-app-shell">
+    <div th:replace="~{fragments/layout :: adminSidebar}"></div>
+
+    <div class="nv-main">
+        <div th:replace="~{fragments/layout :: adminTopbar('Admin Overview', 'Aggregate platform status across catalog, engagement, and rewards without learner-level drill-down.')}"></div>
+
+        <main class="nv-page">
+            <div th:replace="~{fragments/flash :: messages}"></div>
+
+            <section class="nv-page-header" style="margin-bottom: 2.5rem;">
+                <div class="nv-page-header__copy">
+                    <p class="nv-kicker" style="color: var(--nv-color-primary);">Admin Dashboard</p>
+                    <h2 style="font-size: 1.8rem; margin-bottom: 0.5rem;">Platform Operations</h2>
+                    <p style="opacity: 0.85;">High-level aggregate signals. No learner-level surveillance.</p>
+                </div>
+                <div class="nv-section-actions">
+                    <a th:href="@{/admin/courses}" class="nv-btn nv-btn-ghost">Manage courses</a>
+                    <a th:href="@{/admin/challenges}" class="nv-btn nv-btn-ghost">Manage gamification</a>
+                    <a th:href="@{/admin/analytics}" class="nv-btn nv-btn-primary">View Full Analytics</a>
+                </div>
+            </section>
+
+            <section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.5rem; margin-bottom: 3rem;">
+                <!-- Catalog -->
+                <article class="nv-card" style="padding: 1.5rem; display: flex; flex-direction: column; position: relative; overflow: hidden; border-top: 4px solid var(--nv-color-primary);">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
+                        <div style="color: var(--nv-text-primary); opacity: 0.7;">
+                            <span class="material-symbols-outlined" style="font-size: 1.5rem;">library_books</span>
+                        </div>
+                        <span class="nv-badge nv-badge-primary">Catalog</span>
+                    </div>
+                    <div style="font-size: 2.5rem; font-weight: 700; color: var(--nv-text-primary); line-height: 1;" th:text="${dashboard.summary.totalCourses}">0</div>
+                    <div style="font-size: 0.9rem; color: var(--nv-text-muted); margin-top: 0.5rem;">Total courses</div>
+                </article>
+
+                <!-- Live -->
+                <article class="nv-card" style="padding: 1.5rem; display: flex; flex-direction: column; position: relative; overflow: hidden; border-top: 4px solid var(--nv-success);">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
+                        <div style="color: var(--nv-text-primary); opacity: 0.7;">
+                            <span class="material-symbols-outlined" style="font-size: 1.5rem;">public</span>
+                        </div>
+                        <span class="nv-badge nv-badge-success">Live</span>
+                    </div>
+                    <div style="font-size: 2.5rem; font-weight: 700; color: var(--nv-text-primary); line-height: 1;" th:text="${dashboard.summary.publishedCourses}">0</div>
+                    <div style="font-size: 0.9rem; color: var(--nv-text-muted); margin-top: 0.5rem;">Published courses</div>
+                </article>
+
+                <!-- Reach -->
+                <article class="nv-card" style="padding: 1.5rem; display: flex; flex-direction: column; position: relative; overflow: hidden; border-top: 4px solid var(--nv-warning);">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
+                        <div style="color: var(--nv-text-primary); opacity: 0.7;">
+                            <span class="material-symbols-outlined" style="font-size: 1.5rem;">groups</span>
+                        </div>
+                        <span class="nv-badge nv-badge-warning">Reach</span>
+                    </div>
+                    <div style="font-size: 2.5rem; font-weight: 700; color: var(--nv-text-primary); line-height: 1;" th:text="${dashboard.summary.totalEnrollments}">0</div>
+                    <div style="font-size: 0.9rem; color: var(--nv-text-muted); margin-top: 0.5rem;">Course enrollments</div>
+                </article>
+
+                <!-- Feedback -->
+                <article class="nv-card" style="padding: 1.5rem; display: flex; flex-direction: column; position: relative; overflow: hidden; border-top: 4px solid #8b5cf6;">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
+                        <div style="color: var(--nv-text-primary); opacity: 0.7;">
+                            <span class="material-symbols-outlined" style="font-size: 1.5rem;">star</span>
+                        </div>
+                        <span class="nv-badge" style="background: rgba(139, 92, 246, 0.1); color: #8b5cf6;">Feedback</span>
+                    </div>
+                    <div style="font-size: 2.5rem; font-weight: 700; color: var(--nv-text-primary); line-height: 1;" th:text="${dashboard.summary.totalRatings > 0 ? #numbers.formatDecimal(dashboard.summary.averageRating, 1, 1) : '0.0'}">0.0</div>
+                    <div style="font-size: 0.9rem; color: var(--nv-text-muted); margin-top: 0.5rem;" th:text="|Average rating (${dashboard.summary.totalRatings} total)|">Average rating</div>
+                </article>
+
+                <!-- Content -->
+                <article class="nv-card" style="padding: 1.5rem; display: flex; flex-direction: column; position: relative; overflow: hidden; border-top: 4px solid var(--nv-info);">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
+                        <div style="color: var(--nv-text-primary); opacity: 0.7;">
+                            <span class="material-symbols-outlined" style="font-size: 1.5rem;">menu_book</span>
+                        </div>
+                        <span class="nv-badge nv-badge-info">Content</span>
+                    </div>
+                    <div style="font-size: 2.5rem; font-weight: 700; color: var(--nv-text-primary); line-height: 1;" th:text="${dashboard.summary.totalLessons}">0</div>
+                    <div style="font-size: 0.9rem; color: var(--nv-text-muted); margin-top: 0.5rem;">Published lesson units</div>
+                </article>
+
+                <!-- Rewards -->
+                <article class="nv-card" style="padding: 1.5rem; display: flex; flex-direction: column; position: relative; overflow: hidden; border-top: 4px solid #10b981;">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
+                        <div style="color: var(--nv-text-primary); opacity: 0.7;">
+                            <span class="material-symbols-outlined" style="font-size: 1.5rem;">redeem</span>
+                        </div>
+                        <span class="nv-badge nv-badge-success" style="background: rgba(16, 185, 129, 0.1); color: #10b981;">Rewards</span>
+                    </div>
+                    <div style="font-size: 2.5rem; font-weight: 700; color: var(--nv-text-primary); line-height: 1;" th:text="${dashboard.successfulRedemptionsCount}">0</div>
+                    <div style="font-size: 0.9rem; color: var(--nv-text-muted); margin-top: 0.5rem;">Successful redemptions</div>
+                </article>
+            </section>
+
+            <section class="nv-section" style="margin-top: 1.5rem;">
+                <div class="nv-page-header">
+                    <div class="nv-page-header__copy">
+                        <h3>Course spotlight</h3>
+                        <p>The most active courses by enrollment and visible course-level engagement signals.</p>
+                    </div>
+                </div>
+
+                <div th:if="${#lists.isEmpty(dashboard.spotlightCourses)}" class="nv-card nv-empty">
+                    <strong>No courses yet</strong>
+                    Create a course to start building the admin catalog and analytics surface.
+                </div>
+
+                <div th:unless="${#lists.isEmpty(dashboard.spotlightCourses)}" class="nv-board-grid">
+                    <article th:each="course : ${dashboard.spotlightCourses}" class="nv-card nv-board-card">
+                        <div class="nv-board-card__top">
+                            <div>
+                                <p class="nv-kicker">Course spotlight</p>
+                                <h3 class="nv-board-card__title" th:text="${course.title}">Course</h3>
+                            </div>
+                            <span class="nv-badge"
+                                  th:classappend="${course.publishStatus.name() == 'PUBLISHED'} ? ' nv-badge-success' : (${course.publishStatus.name() == 'DRAFT'} ? ' nv-badge-warning' : ' nv-badge-muted')"
+                                  th:text="${#strings.capitalize(#strings.toLowerCase(course.publishStatus.name()))}">Draft</span>
+                        </div>
+
+                        <div class="nv-board-card__stats">
+                            <div class="nv-inline-meta">
+                                <span th:text="|${course.enrollmentCount} enrolled|">0 enrolled</span>
+                                <span th:text="${course.ratingCount > 0 ? #numbers.formatDecimal(course.avgRating, 1, 1) + ' avg rating' : 'No ratings yet'}">No ratings yet</span>
+                            </div>
+                            <div class="nv-inline-meta">
+                                <span th:text="|${course.sectionCount} sections / ${course.lessonCount} lessons|">0 sections / 0 lessons</span>
+                                <span th:text="|${course.contentItemCount} materials / ${course.assignmentCount} assignments|">0 materials / 0 assignments</span>
+                            </div>
+                        </div>
+
+                        <div class="nv-board-card__footer">
+                            <div class="nv-inline-meta">
+                                <span th:text="${course.updatedAt != null ? 'Updated ' + #temporals.format(course.updatedAt, 'MMM dd') : 'Recently updated'}">Updated recently</span>
+                            </div>
+                            <a th:href="@{/admin/courses/{id}(id=${course.courseId})}" class="nv-btn nv-btn-ghost">Open course</a>
+                        </div>
+                    </article>
+                </div>
+            </section>
+
+            <section class="nv-workspace-grid" style="margin-top: 1.5rem;">
+                <section class="nv-panel">
+                    <div class="nv-panel__header">
+                        <div>
+                            <p class="nv-kicker">Publishing queue</p>
+                            <h3>Draft and archived work</h3>
+                        </div>
+                        <a th:href="@{/admin/courses}" class="nv-btn nv-btn-ghost btn-sm">Open courses</a>
+                    </div>
+
+                    <div th:if="${#lists.isEmpty(dashboard.publishingQueue)}" class="nv-empty">
+                        <strong>No draft backlog</strong>
+                        Everything in the current catalog is already published.
+                    </div>
+
+                    <div th:unless="${#lists.isEmpty(dashboard.publishingQueue)}" class="nv-task-list">
+                        <article th:each="course : ${dashboard.publishingQueue}" class="nv-task-row">
+                            <div class="nv-task-row__left">
+                                <div>
+                                    <div class="nv-task-row__title" th:text="${course.title}">Course title</div>
+                                    <div class="nv-task-meta">
+                                        <span th:text="${#strings.capitalize(#strings.toLowerCase(course.publishStatus.name()))}">Draft</span>
+                                        <span th:text="|${course.lessonCount} lessons|">0 lessons</span>
+                                        <span th:text="|${course.assignmentCount} assignments|">0 assignments</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <a th:href="@{/admin/courses/{id}/edit(id=${course.courseId})}" class="nv-btn nv-btn-ghost btn-sm">Edit</a>
+                        </article>
+                    </div>
+                </section>
+
+                <section class="nv-panel">
+                    <div class="nv-panel__header">
+                        <div>
+                            <p class="nv-kicker">Gamification snapshot</p>
+                            <h3>Rewards and challenges</h3>
+                        </div>
+                        <a th:href="@{/admin/analytics}" class="nv-btn nv-btn-ghost btn-sm">View analytics</a>
+                    </div>
+
+                    <div class="nv-task-list">
+                        <article class="nv-task-row">
+                            <div class="nv-task-row__left">
+                                <div>
+                                    <div class="nv-task-row__title">Reward catalog</div>
+                                    <div class="nv-task-meta">
+                                        <span th:text="|${dashboard.activeRewardsCount} active rewards|">0 active rewards</span>
+                                        <span th:text="${dashboard.lowestRewardCost != null ? 'Starts at ' + dashboard.lowestRewardCost + ' pts' : 'No active reward pricing'}">Starts at 0 pts</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </article>
+
+                        <article class="nv-task-row">
+                            <div class="nv-task-row__left">
+                                <div>
+                                    <div class="nv-task-row__title">Challenge activity</div>
+                                    <div class="nv-task-meta">
+                                        <span th:text="|${dashboard.activeChallengesCount} active challenges|">0 active challenges</span>
+                                        <span th:text="${dashboard.featuredChallengeTitle != null ? dashboard.featuredChallengeTitle : 'No featured challenge'}">No featured challenge</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </article>
+
+                        <article class="nv-task-row">
+                            <div class="nv-task-row__left">
+                                <div>
+                                    <div class="nv-task-row__title">Admin boundary</div>
+                                    <div class="nv-task-meta">
+                                        <span>No learner-by-learner progress</span>
+                                        <span>Aggregate-only visibility</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+                </section>
+            </section>
+        </main>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Email Verification Sent')}"></head>
+<body>
+<div class="nv-auth-shell">
+    <section class="nv-auth-showcase">
+        <div class="nv-auth-showcase__card">
+            <p class="nv-kicker" style="color: rgba(255,255,255,0.72);">Account Security</p>
+            <h1>Verify your email to unlock your workspace.</h1>
+            <p>We've sent a secure link to your inbox. Click the link to verify your identity and activate your account.</p>
+        </div>
+
+        <div class="nv-auth-showcase__card">
+            <strong>Data privacy first</strong>
+            <p>Verifying your email securely protects your learning boards, focus sessions, and reward history.</p>
+        </div>
+    </section>
+
+    <main class="nv-auth-panel">
+        <div class="nv-auth-panel__inner">
+            <div class="nv-auth-header">
+                <div th:replace="~{fragments/layout :: brandLink('/', 'Email Verification', '')}"></div>
+
+            </div>
+
+            <section class="nv-card nv-auth-card">
+                <div class="nv-auth-header__copy">
+                    <h2>📧 Verification Email Sent</h2>
+                    <p>Please check your inbox and spam folder.</p>
+                </div>
+
+                <div class="nv-alert nv-alert-success">
+                    <strong th:if="${resent}">Verification email resent!</strong>
+                    <strong th:unless="${resent}">Email sent successfully!</strong>
+                    <p class="nv-alert__meta" th:if="${email}">
+                        <span th:if="${resent}">We've sent a new verification link to</span>
+                        <span th:unless="${resent}">We've sent a verification link to</span>
+                        <strong th:text="${email}">your email</strong>.
+                        <span th:if="${resent}">Previous links are no longer valid.</span>
+                    </p>
+                    <p class="nv-alert__meta" th:unless="${email}">
+                        We've sent a verification link to your email address.
+                    </p>
+                </div>
+
+                <div class="nv-section">
+                    <div class="nv-info-list">
+                        <div class="nv-outline-link">
+                            <strong>📬 Step 1: Check your inbox</strong>
+                            <small>Look for an email from Nimvara with the subject "Verify Your Nimvara Account"</small>
+                        </div>
+
+                        <div class="nv-outline-link">
+                            <strong>🔗 Step 2: Click the verification link</strong>
+                            <small>The link will activate your account and redirect you to the login page</small>
+                        </div>
+
+                        <div class="nv-outline-link">
+                            <strong>⏰ Step 3: Login within 24 hours</strong>
+                            <small>The verification link expires after 24 hours for security</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="nv-alert nv-alert-info">
+                    <strong>💡 Didn't receive the email?</strong>
+                    <p class="nv-alert__meta">
+                        Check your spam/junk folder. If you still don't see it, you can request a new verification email after logging in.
+                    </p>
+                </div>
+
+                <div class="nv-section">
+                    <a th:href="@{/login}" class="nv-btn nv-btn-primary nv-btn-block">
+                        Go to Login Page
+                    </a>
+                </div>
+            </section>
+
+            <p class="nv-auth-footer">
+                Already verified?
+                <a th:href="@{/login}">Sign in</a>
+            </p>
+        </div>
+    </main>
+</div>
+</body>
+</html>

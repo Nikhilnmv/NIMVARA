@@ -1,0 +1,15 @@
+package com.nimvara.focus.model;
+
+public enum SessionEventType {
+    SESSION_STARTED,
+    SESSION_STOPPED,
+    SESSION_COMPLETED,
+    MANUAL_FOCUS_MARK,
+    MANUAL_BREAK_MARK,
+    NOTE_ADDED,
+    DEDUCTION,
+    STATE_TRANSITION,
+    SCREENSHOT,
+    AI_IMPORT_COMPLETED,
+    USER_NOTE
+}

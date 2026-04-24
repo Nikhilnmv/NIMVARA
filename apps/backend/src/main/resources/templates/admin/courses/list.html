@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body>
+<div class="nv-app-shell">
+    <div th:replace="~{fragments/layout :: adminSidebar}"></div>
+
+    <div class="nv-main">
+        <div th:replace="~{fragments/layout :: adminTopbar('Manage Courses', 'Create, edit, and review all courses on the platform.')}"></div>
+
+        <main class="nv-page">
+            <div th:replace="~{fragments/flash :: messages}"></div>
+
+            <section class="nv-page-header">
+                <div class="nv-page-header__copy">
+                    <p class="nv-kicker">Course catalog</p>
+                    <h2>All courses</h2>
+                    <p>Manage the courses available on the Nimvara platform.</p>
+                </div>
+                <a th:href="@{/admin/courses/new}" class="nv-btn nv-btn-primary">Create course</a>
+            </section>
+
+            <div th:if="${#lists.isEmpty(courses)}" class="nv-card nv-empty">
+                <strong>No courses yet</strong>
+                Create your first course to start building the learning catalog.
+            </div>
+
+            <div th:unless="${#lists.isEmpty(courses)}" class="nv-table-toolbar" style="display: flex; gap: 1rem; margin-bottom: 1rem; background: var(--nv-bg-surface-elevated); padding: 1rem; border-radius: 8px; border: 1px solid var(--nv-border-color);">
+                <div class="nv-form-group" style="margin: 0; flex-grow: 1;">
+                    <div style="position: relative;">
+                        <span class="material-symbols-outlined" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--nv-text-muted); pointer-events: none;">search</span>
+                        <input type="text" id="courseSearch" class="nv-input" placeholder="Search courses by title..." style="padding-left: 2.5rem;">
+                    </div>
+                </div>
+                <div class="nv-form-group" style="margin: 0; min-width: 200px;">
+                    <select id="statusFilter" class="nv-input">
+                        <option value="all">All statuses</option>
+                        <option value="published">Published</option>
+                        <option value="draft">Draft</option>
+                        <option value="archived">Archived</option>
+                    </select>
+                </div>
+            </div>
+
+            <div th:unless="${#lists.isEmpty(courses)}" class="nv-table-wrap">
+                <table class="nv-table" id="coursesTable">
+                    <thead>
+                    <tr>
+                        <th style="width: 40%;">Course</th>
+                        <th>Status</th>
+                        <th>Enrolled</th>
+                        <th>Rating</th>
+                        <th>Created</th>
+                        <th style="text-align: right;">Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="course : ${courses}" class="course-row" th:data-status="${#strings.toLowerCase(course.publishStatus.name())}">
+                        <td>
+                            <a th:href="@{/admin/courses/{id}(id=${course.id})}" class="nv-table-link">
+                                <strong class="course-title" th:text="${course.title}" style="display: block; font-size: 1.05rem; color: var(--nv-text-primary);">Course Title</strong>
+                            </a>
+                        </td>
+                        <td>
+                            <span class="nv-badge"
+                                  th:classappend="${course.publishStatus.name() == 'PUBLISHED'} ? ' nv-badge-success' : (${course.publishStatus.name() == 'DRAFT'} ? ' nv-badge-warning' : ' nv-badge-muted')"
+                                  th:text="${#strings.capitalize(#strings.toLowerCase(course.publishStatus.name()))}">Draft</span>
+                        </td>
+                        <td th:text="${course.enrollmentCount}">0</td>
+                        <td>
+                            <span th:if="${course.ratingCount > 0}" th:text="${#numbers.formatDecimal(course.avgRating, 1, 1)} + ' (' + ${course.ratingCount} + ')'">4.5 (3)</span>
+                            <span th:unless="${course.ratingCount > 0}" class="nv-text-muted">No ratings</span>
+                        </td>
+                        <td th:text="${course.createdAt != null ? #temporals.format(course.createdAt, 'MMM dd, yyyy') : '—'}">Apr 01, 2025</td>
+                        <td style="text-align: right;">
+                            <a th:href="@{/admin/courses/{id}/edit(id=${course.id})}" class="nv-btn nv-btn-ghost nv-btn-sm">Edit</a>
+                        </td>
+                    </tr>
+                    <tr id="noResultsRow" style="display: none;">
+                        <td colspan="6" style="text-align: center; padding: 3rem 1rem; color: var(--nv-text-muted);">
+                            No courses match your search criteria.
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <script th:inline="javascript">
+                document.addEventListener('DOMContentLoaded', function() {
+                    const searchInput = document.getElementById('courseSearch');
+                    const statusFilter = document.getElementById('statusFilter');
+                    const rows = document.querySelectorAll('.course-row');
+                    const noResultsRow = document.getElementById('noResultsRow');
+
+                    if (!searchInput || !statusFilter) return;
+
+                    function filterTable() {
+                        const searchTerm = searchInput.value.toLowerCase();
+                        const statusTerm = statusFilter.value;
+                        let visibleCount = 0;
+
+                        rows.forEach(row => {
+                            const title = row.querySelector('.course-title').textContent.toLowerCase();
+                            const status = row.getAttribute('data-status');
+                            
+                            const matchesSearch = title.includes(searchTerm);
+                            const matchesStatus = statusTerm === 'all' || status === statusTerm;
+
+                            if (matchesSearch && matchesStatus) {
+                                row.style.display = '';
+                                visibleCount++;
+                            } else {
+                                row.style.display = 'none';
+                            }
+                        });
+
+                        if (visibleCount === 0) {
+                            noResultsRow.style.display = '';
+                        } else {
+                            noResultsRow.style.display = 'none';
+                        }
+                    }
+
+                    searchInput.addEventListener('input', filterTable);
+                    statusFilter.addEventListener('change', filterTable);
+                });
+            </script>
+        </main>
+    </div>
+</div>
+</body>
+</html>

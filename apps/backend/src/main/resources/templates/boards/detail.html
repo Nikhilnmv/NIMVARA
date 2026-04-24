@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body>
+<div class="nv-app-shell">
+    <div th:replace="~{fragments/layout :: appSidebar}"></div>
+
+    <div class="nv-main">
+        <div th:replace="~{fragments/layout :: appTopbar(${board.title}, ${board.description})}"></div>
+
+        <main class="nv-page nv-module-page">
+            <div th:replace="~{fragments/flash :: messages}"></div>
+
+            <div class="nv-breadcrumbs">
+                <a th:href="@{/dashboard}">Dashboard</a>
+                <span class="material-symbols-outlined">chevron_right</span>
+                <a th:href="@{/boards}">Modules</a>
+                <span class="material-symbols-outlined">chevron_right</span>
+                <span th:text="${board.title}">Module</span>
+            </div>
+
+            <section class="nv-module-hero">
+                <div class="nv-module-hero__copy">
+                    <p class="nv-kicker">Knowledge workspace</p>
+                    <h2 th:text="${board.title}">Module title</h2>
+                    <p th:text="${board.description != null and !#strings.isEmpty(board.description) ? board.description : 'Organize notes, tasks, and reference material for this module in one focused study workspace.'}">
+                        Module description
+                    </p>
+
+                    <div class="nv-module-hero__meta">
+                        <span class="nv-summary-pill">
+                            <span class="material-symbols-outlined">description</span>
+                            <strong th:text="${#lists.size(notes)}">0</strong>
+                            <span>Notes</span>
+                        </span>
+                        <span class="nv-summary-pill">
+                            <span class="material-symbols-outlined">task_alt</span>
+                            <strong th:text="${pendingTaskCount}">0</strong>
+                            <span>Pending tasks</span>
+                        </span>
+                        <span class="nv-summary-pill">
+                            <span class="material-symbols-outlined">folder_open</span>
+                            <strong th:text="${#lists.size(files)}">0</strong>
+                            <span>Files</span>
+                        </span>
+                        <span class="nv-summary-pill nv-summary-pill--muted">
+                            <span class="material-symbols-outlined">schedule</span>
+                            <span th:text="${board.updatedAt != null ? 'Updated ' + #temporals.format(board.updatedAt, 'MMM dd, yyyy') : 'Updated recently'}">Updated recently</span>
+                        </span>
+                    </div>
+
+                    <div class="nv-module-progress-card">
+                        <div class="nv-module-progress-card__header">
+                            <div>
+                                <strong>Module progress</strong>
+                                <p>Based on completed tasks inside this workspace.</p>
+                            </div>
+                            <span th:text="|${taskCompletionPercent}%|">0%</span>
+                        </div>
+                        <div class="nv-progress nv-progress--workspace">
+                            <span th:style="|width:${taskCompletionPercent}%|"></span>
+                        </div>
+                        <div class="nv-inline-meta">
+                            <span th:text="|${completedTaskCount} of ${totalTaskCount} tasks complete|">0 of 0 tasks complete</span>
+                            <span th:text="|${pendingTaskCount} pending|">0 pending</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="nv-module-hero__actions">
+                    <a th:href="@{/boards/{id}/edit(id=${board.id})}" class="nv-btn nv-btn-secondary">
+                        <span class="material-symbols-outlined">edit</span>
+                        <span>Edit module</span>
+                    </a>
+                    <form class="nv-inline-form"
+                          th:action="@{/boards/{id}/delete(id=${board.id})}"
+                          method="post"
+                          onsubmit="return confirm('Delete this module and all of its notes, files, and tasks?');">
+                        <button type="submit" class="nv-btn nv-btn-danger">
+                            <span class="material-symbols-outlined">delete</span>
+                            <span>Delete module</span>
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+            <section th:if="${otherActiveSession != null}" class="nv-alert nv-alert-info nv-alert--compact nv-module-banner">
+                Another focus session is already running in Nimvara.
+                <a class="nv-link" th:href="@{/focus}">Open Focus Hub</a>
+                to continue or end it.
+            </section>
+
+
+            <section class="nv-module-studio">
+                <aside class="nv-module-studio__notes">
+                    <section class="nv-card nv-module-studio-card" id="module-notes">
+                        <div class="nv-module-studio-card__header">
+                            <div>
+                                <p class="nv-kicker">Notes library</p>
+                                <h3>Module notes</h3>
+                            </div>
+                            <span class="nv-badge nv-badge-primary" th:text="|${#lists.size(notes)} total|">0 total</span>
+                        </div>
+
+                        <form th:action="@{/boards/{boardId}/notes(boardId=${board.id})}" method="post" class="nv-module-note-quick-create">
+                            <input class="nv-input" id="module-note-create-title" type="text" name="title" placeholder="Create a new note" required>
+                            <button type="submit" class="nv-btn nv-btn-primary">Add note</button>
+                        </form>
+
+                        <div th:if="${#lists.isEmpty(notes)}" class="nv-empty nv-empty--compact">
+                            <strong>No notes yet</strong>
+                            Create the first note to start building this module workspace.
+                        </div>
+
+                        <div th:unless="${#lists.isEmpty(notes)}" class="nv-note-browser">
+                            <p class="nv-text-muted">Saved notes open in preview mode first. Use Edit when you want to write.</p>
+
+                            <div class="nv-note-browser__empty" data-note-search-empty hidden>
+                                No notes match that search.
+                            </div>
+
+                            <nav class="nv-note-browser__list">
+                                <a th:each="note : ${notes}"
+                                   th:href="@{/boards/{id}(id=${board.id}, note=${note.id})}"
+                                   class="nv-note-browser__item"
+                                   data-note-item
+                                   th:classappend="${selectedNote != null and selectedNote.id == note.id} ? ' is-active' : ''"
+                                   th:attr="data-note-filter=${note.title + ' ' + noteSummaries[note.id]}">
+                                    <div class="nv-note-browser__item-top">
+                                        <strong th:text="${note.title}">Note title</strong>
+                                        <span class="nv-note-browser__status"
+                                              th:text="${note.content != null and !#strings.isEmpty(note.content) ? 'Saved' : 'Draft'}">Saved</span>
+                                    </div>
+                                    <p th:text="${noteSummaries[note.id]}">Short note summary</p>
+                                    <small th:text="${note.updatedAt != null ? 'Updated ' + #temporals.format(note.updatedAt, 'MMM dd, h:mm a') : 'Updated recently'}">Updated recently</small>
+                                </a>
+                            </nav>
+                        </div>
+                    </section>
+
+                    <section class="nv-card nv-module-support-card" id="module-files">
+                        <div class="nv-module-studio-card__header">
+                            <div>
+                                <p class="nv-kicker">Reference materials</p>
+                                <h3>Resources</h3>
+                            </div>
+                            <span class="nv-badge nv-badge-primary" th:text="|${#lists.size(files)} files|">0 files</span>
+                        </div>
+
+                        <form th:action="@{/boards/{boardId}/files(boardId=${board.id})}" method="post" enctype="multipart/form-data" class="nv-module-support-form nv-module-upload-form">
+                            <input type="hidden" name="note" th:if="${selectedNote != null}" th:value="${selectedNote.id}">
+                            <div class="nv-module-upload-form__dropzone">
+                                <label class="nv-label" for="fileUpload">Upload file</label>
+                                <input class="nv-input" id="fileUpload" type="file" name="file" required>
+                                <p>Attach PDFs, slides, images, or study references to this module.</p>
+                            </div>
+                            <input class="nv-input" id="fileTitle" type="text" name="title" placeholder="Optional display title">
+                            <button type="submit" class="nv-btn nv-btn-secondary">Upload resource</button>
+                        </form>
+
+                        <div th:if="${#lists.isEmpty(files)}" class="nv-empty nv-empty--compact">
+                            <strong>No resources yet</strong>
+                            Upload references you want available beside your notes.
+                        </div>
+
+                        <div th:unless="${#lists.isEmpty(files)}" class="nv-resource-list">
+                            <article th:each="file, iterStat : ${files}"
+                                     th:if="${iterStat.index < 4}"
+                                     class="nv-resource-list__item"
+                                     th:with="previewKind=${filePreviewKinds[file.id]}">
+                                <div class="nv-resource-list__meta">
+                                    <span class="nv-resource-list__icon material-symbols-outlined"
+                                          th:text="${previewKind == 'image' ? 'image' : (previewKind == 'audio' ? 'headphones' : (previewKind == 'video' ? 'movie' : (#strings.equals(file.mimeType, 'application/pdf') ? 'picture_as_pdf' : 'description')))}">description</span>
+                                    <div>
+                                        <strong th:text="${file.title}">File title</strong>
+                                        <small th:text="${fileSizeLabels[file.id]}">File meta</small>
+                                    </div>
+                                </div>
+                                <div class="nv-resource-list__actions">
+                                    <button th:if="${previewKind != 'unsupported'}"
+                                            type="button"
+                                            class="nv-btn nv-btn-secondary btn-sm"
+                                            data-file-preview-trigger
+                                            th:attr="data-preview-kind=${previewKind},
+                                                     data-preview-url=@{/boards/{boardId}/files/{fileId}/content(boardId=${board.id},fileId=${file.id})},
+                                                     data-preview-title=${file.title},
+                                                     data-preview-page-url=@{/boards/{boardId}/files/{fileId}/preview(boardId=${board.id},fileId=${file.id},note=${selectedNoteId})},
+                                                     data-preview-download-url=@{/boards/{boardId}/files/{fileId}/download(boardId=${board.id},fileId=${file.id})},
+                                                     data-preview-mime=${file.mimeType}">
+                                        Preview
+                                    </button>
+                                    <a th:if="${previewKind == 'unsupported'}"
+                                       th:href="@{/boards/{boardId}/files/{fileId}/preview(boardId=${board.id},fileId=${file.id},note=${selectedNoteId})}"
+                                       class="nv-btn nv-btn-secondary btn-sm"
+                                       target="_blank">Preview</a>
+                                    <a th:href="@{/boards/{boardId}/files/{fileId}/download(boardId=${board.id},fileId=${file.id})}" class="nv-btn nv-btn-ghost btn-sm" target="_blank">Download</a>
+                                    <form class="nv-inline-form"
+                                          th:action="@{/boards/{boardId}/files/{fileId}/delete(boardId=${board.id},fileId=${file.id})}"
+                                          method="post">
+                                        <input type="hidden" name="note" th:if="${selectedNote != null}" th:value="${selectedNote.id}">
+                                        <button type="submit" class="nv-icon-btn nv-icon-btn--danger" aria-label="Delete file">
+                                            <span class="material-symbols-outlined">delete</span>
+                                        </button>
+                                    </form>
+                                </div>
+                            </article>
+                            <p th:if="${#lists.size(files) > 4}" class="nv-text-muted">Showing the most recent four resources in this module.</p>
+                        </div>
+                    </section>
+
+                </aside>
+
+                <section class="nv-module-studio__canvas">
+                    <section class="nv-card nv-module-canvas-card">
+                        <div th:if="${selectedNote == null}" class="nv-empty nv-empty--large">
+                            <strong>No note selected</strong>
+                            <p>Create a note to start writing, storing references, and moving this module forward.</p>
+                            <form th:action="@{/boards/{boardId}/notes(boardId=${board.id})}" method="post" class="nv-module-empty-create">
+                                <input class="nv-input" type="text" name="title" placeholder="Create your first note" required>
+                                <button type="submit" class="nv-btn nv-btn-primary">Create note</button>
+                            </form>
+                        </div>
+
+                        <div th:if="${selectedNote != null}" class="nv-note-shell" id="selected-note-shell" th:attr="data-start-edit=${noteEditMode}">
+                            <header class="nv-note-shell__header">
+                                <div class="nv-note-shell__title">
+                                    <div class="nv-note-shell__chip-row">
+                                        <span class="nv-badge nv-badge-primary">Selected note</span>
+                                        <span class="nv-text-muted" th:text="${selectedNote.updatedAt != null ? 'Last saved ' + #temporals.format(selectedNote.updatedAt, 'MMM dd, yyyy h:mm a') : 'Saved recently'}">Saved recently</span>
+                                    </div>
+                                    <h3 th:text="${selectedNote.title}">Note title</h3>
+                                    <p class="nv-text-muted" data-note-mode-desc
+                                       th:text="${noteEditMode ? 'Edit mode keeps the note lightweight and structured. Save returns you to preview mode.' : 'Preview mode keeps the workspace calmer and easier to scan between notes.'}">
+                                        Preview mode description
+                                    </p>
+                                </div>
+
+                                <div class="nv-note-shell__actions">
+                                    <button type="button" data-note-edit-toggle class="nv-btn nv-btn-primary" th:hidden="${noteEditMode}">
+                                        <span class="material-symbols-outlined">edit</span>
+                                        <span>Edit note</span>
+                                    </button>
+                                    <button type="button" data-note-preview-toggle class="nv-btn nv-btn-secondary" th:hidden="${!noteEditMode}">
+                                        <span class="material-symbols-outlined">visibility</span>
+                                        <span>Preview</span>
+                                    </button>
+                                    <form class="nv-inline-form"
+                                          th:action="@{/boards/{boardId}/notes/{noteId}/delete(boardId=${board.id},noteId=${selectedNote.id})}"
+                                          method="post">
+                                        <button type="submit" class="nv-icon-btn nv-icon-btn--danger" aria-label="Delete note">
+                                            <span class="material-symbols-outlined">delete</span>
+                                        </button>
+                                    </form>
+                                </div>
+                            </header>
+
+                            <article data-note-preview-container th:hidden="${noteEditMode}" class="nv-note-prose" th:utext="${selectedNotePreviewHtml}">
+                                Note preview
+                            </article>
+
+                            <form data-note-editor-container th:hidden="${!noteEditMode}"
+                                  th:action="@{/boards/{boardId}/notes/{noteId}(boardId=${board.id},noteId=${selectedNote.id})}"
+                                  method="post"
+                                  class="nv-note-editor"
+                                  data-note-editor-shell>
+                                <section class="nv-note-editor__intro">
+                                    <div>
+                                        <p class="nv-kicker">Study note editor</p>
+                                        <h4>Write notes you can revise quickly later</h4>
+                                        <p class="nv-text-muted">Use headings, key points, examples, and question prompts to turn raw material into a revision-friendly note.</p>
+                                    </div>
+                                    <div class="nv-note-editor__stats" aria-label="Live note stats">
+                                        <span class="nv-note-editor__stat">
+                                            <strong data-note-word-count>0</strong>
+                                            <span>words</span>
+                                        </span>
+                                        <span class="nv-note-editor__stat">
+                                            <strong data-note-reading-time>0 min</strong>
+                                            <span>read</span>
+                                        </span>
+                                        <span class="nv-note-editor__stat">
+                                            <strong data-note-character-count>0</strong>
+                                            <span>characters</span>
+                                        </span>
+                                    </div>
+                                </section>
+
+                                <div class="nv-field">
+                                    <label class="nv-label" th:for="'note-title-' + ${selectedNote.id}">Note title</label>
+                                    <input class="nv-input nv-input--workspace-title"
+                                           type="text"
+                                           name="title"
+                                           th:id="|note-title-${selectedNote.id}|"
+                                           th:value="${selectedNote.title}"
+                                           required>
+                                </div>
+
+                                <section class="nv-note-editor__helpers">
+                                    <div>
+                                        <p class="nv-kicker">Quick templates</p>
+                                        <div class="nv-note-editor__templates">
+                                            <button type="button" class="nv-note-template-chip" data-note-template="lecture-summary">Lecture summary</button>
+                                            <button type="button" class="nv-note-template-chip" data-note-template="revision-sheet">Revision sheet</button>
+                                            <button type="button" class="nv-note-template-chip" data-note-template="question-bank">Question bank</button>
+                                            <button type="button" class="nv-note-template-chip" data-note-template="flashcards">Flashcards</button>
+                                        </div>
+                                    </div>
+
+                                    <div class="nv-note-editor__toolbar" aria-label="Note formatting tools">
+                                        <div class="nv-note-toolbar-group" aria-label="Heading tools">
+                                            <button type="button" class="nv-note-tool" data-note-tool="heading">
+                                                <span class="material-symbols-outlined">title</span>
+                                                <span>Heading</span>
+                                            </button>
+                                            <button type="button" class="nv-note-tool" data-note-tool="subheading">
+                                                <span class="material-symbols-outlined">format_h2</span>
+                                                <span>Subheading</span>
+                                            </button>
+                                        </div>
+                                        <div class="nv-note-toolbar-group" aria-label="Emphasis tools">
+                                            <button type="button" class="nv-note-tool" data-note-tool="bold">
+                                                <span class="material-symbols-outlined">format_bold</span>
+                                                <span>Bold</span>
+                                            </button>
+                                            <button type="button" class="nv-note-tool" data-note-tool="quote">
+                                                <span class="material-symbols-outlined">format_quote</span>
+                                                <span>Quote</span>
+                                            </button>
+                                            <button type="button" class="nv-note-tool" data-note-tool="divider">
+                                                <span class="material-symbols-outlined">horizontal_rule</span>
+                                                <span>Divider</span>
+                                            </button>
+                                        </div>
+                                        <div class="nv-note-toolbar-group" aria-label="Structure tools">
+                                            <button type="button" class="nv-note-tool" data-note-tool="bullets">
+                                                <span class="material-symbols-outlined">format_list_bulleted</span>
+                                                <span>Bullets</span>
+                                            </button>
+                                            <button type="button" class="nv-note-tool" data-note-tool="numbers">
+                                                <span class="material-symbols-outlined">format_list_numbered</span>
+                                                <span>Numbered</span>
+                                            </button>
+                                            <button type="button" class="nv-note-tool" data-note-tool="link">
+                                                <span class="material-symbols-outlined">link</span>
+                                                <span>Link</span>
+                                            </button>
+                                            <button type="button" class="nv-note-tool" data-note-tool="code">
+                                                <span class="material-symbols-outlined">code</span>
+                                                <span>Code</span>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </section>
+
+                                <div class="nv-field">
+                                    <label class="nv-label" th:for="'note-content-' + ${selectedNote.id}">Note content</label>
+                                    <p class="nv-field-help">Good study notes usually work best with: topic overview, key points, examples, and revision questions.</p>
+                                    <textarea class="nv-textarea nv-textarea--workspace"
+                                              name="content"
+                                              th:id="|note-content-${selectedNote.id}|"
+                                              placeholder="Capture concepts, revision notes, formulas, code, or reference links here..."
+                                              data-note-editor
+                                              th:text="${selectedNote.content}"></textarea>
+                                </div>
+
+                                <div class="nv-note-editor__footer">
+                                    <div class="nv-note-editor__footer-copy">
+                                        <span class="nv-text-muted">Preview supports headings, lists, quotes, code blocks, dividers, and links.</span>
+                                        <small class="nv-text-muted">Tip: keep one clear idea per section so review sessions stay fast.</small>
+                                    </div>
+                                    <div class="nv-form-actions">
+                                        <button type="button" data-note-preview-toggle class="nv-btn nv-btn-ghost">Cancel</button>
+                                        <button type="submit" formmethod="post" th:formaction="@{/boards/{boardId}/notes/{noteId}/delete(boardId=${board.id},noteId=${selectedNote.id})}" class="nv-icon-btn nv-icon-btn--danger" aria-label="Delete note" title="Delete note" onclick="return confirm('Delete this note?');">
+                                            <span class="material-symbols-outlined">delete</span>
+                                        </button>
+                                        <button type="submit" class="nv-btn nv-btn-primary">Save note</button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </section>
+                </section>
+
+                <aside class="nv-module-studio__support">
+                    <section class="nv-card nv-module-focus-card">
+                        <div class="nv-module-focus-card__header">
+                            <div>
+                                <p class="nv-kicker">Focus</p>
+                                <h3>Deep work shortcut</h3>
+                            </div>
+                            <span class="material-symbols-outlined">center_focus_strong</span>
+                        </div>
+                        <p th:if="${hasAnyActiveSession}" class="nv-module-focus-card__body">
+                            A focus session is currently active in Nimvara. Open Focus Hub to continue or end it.
+                        </p>
+                        <p th:if="${!hasAnyActiveSession}" class="nv-module-focus-card__body">
+                            Focus runs independently from modules. Use Focus Hub when you want live monitoring and a structured session report.
+                        </p>
+                        <a th:href="@{/focus}" class="nv-btn nv-btn-primary nv-btn-block">
+                            <span class="material-symbols-outlined">play_circle</span>
+                            <span th:text="${hasAnyActiveSession ? 'Open Focus Hub' : 'Start focus'}">Open Focus Hub</span>
+                        </a>
+                    </section>
+
+                    <section class="nv-card nv-module-support-card" id="module-tasks">
+                        <div class="nv-module-studio-card__header">
+                            <div>
+                                <p class="nv-kicker">Checklist</p>
+                                <h3>Quick tasks</h3>
+                            </div>
+                            <span class="nv-badge nv-badge-warning" th:text="|${pendingTaskCount} pending|">0 pending</span>
+                        </div>
+
+                        <form th:action="@{/boards/{boardId}/tasks(boardId=${board.id})}" method="post" class="nv-module-support-form">
+                            <input type="hidden" name="note" th:if="${selectedNote != null}" th:value="${selectedNote.id}">
+                            <input class="nv-input" type="text" name="title" placeholder="Add a task for this module" required>
+                            <div class="nv-module-support-form__row">
+                                <input class="nv-input" type="date" name="dueDate" aria-label="Task due date">
+                                <button type="submit" class="nv-btn nv-btn-secondary">Add task</button>
+                            </div>
+                        </form>
+
+                        <div th:if="${#lists.isEmpty(tasks)}" class="nv-empty nv-empty--compact">
+                            <strong>No tasks yet</strong>
+                            Add a task to turn this module into an active study plan.
+                        </div>
+
+                        <div th:unless="${#lists.isEmpty(tasks)}" class="nv-checklist">
+                            <article th:each="task, iterStat : ${tasks}" th:if="${iterStat.index < 5}" class="nv-checklist__item" th:classappend="${task.completed} ? ' is-complete' : ''">
+                                <div class="nv-checklist__main">
+                                    <form class="nv-toggle-form"
+                                          th:action="@{/boards/{boardId}/tasks/{taskId}/toggle(boardId=${board.id},taskId=${task.id})}"
+                                          method="post">
+                                        <input type="hidden" name="note" th:if="${selectedNote != null}" th:value="${selectedNote.id}">
+                                        <button type="submit" class="nv-icon-btn nv-icon-btn--toggle" aria-label="Toggle task status">
+                                            <span class="material-symbols-outlined" th:text="${task.completed ? 'check_circle' : 'radio_button_unchecked'}">check_circle</span>
+                                        </button>
+                                    </form>
+                                    <div>
+                                        <strong th:text="${task.title}">Task title</strong>
+                                        <small th:text="${task.dueDate != null ? 'Due ' + #temporals.format(task.dueDate, 'MMM dd') : (task.completed ? 'Completed' : 'Open task')}">Open task</small>
+                                    </div>
+                                </div>
+                                <form class="nv-inline-form"
+                                      th:action="@{/boards/{boardId}/tasks/{taskId}/delete(boardId=${board.id},taskId=${task.id})}"
+                                      method="post">
+                                    <input type="hidden" name="note" th:if="${selectedNote != null}" th:value="${selectedNote.id}">
+                                    <button type="submit" class="nv-icon-btn nv-icon-btn--danger" aria-label="Delete task">
+                                        <span class="material-symbols-outlined">delete</span>
+                                    </button>
+                                </form>
+                            </article>
+                            <p th:if="${#lists.size(tasks) > 5}" class="nv-text-muted">Showing the first five tasks in this module.</p>
+                        </div>
+                    </section>
+
+                </aside>
+            </section>
+        </main>
+    </div>
+</div>
+
+<div class="nv-file-modal" data-file-preview-modal hidden>
+    <div class="nv-file-modal__backdrop" data-file-preview-close></div>
+    <div class="nv-file-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="filePreviewTitle">
+        <div class="nv-file-modal__header">
+            <div>
+                <p class="nv-kicker">Resource preview</p>
+                <h3 id="filePreviewTitle" data-file-preview-title>Preview</h3>
+            </div>
+            <div class="nv-file-modal__actions">
+                <a href="#" class="nv-btn nv-btn-ghost btn-sm" data-file-preview-open target="_blank" rel="noreferrer noopener">Open page</a>
+                <a href="#" class="nv-btn nv-btn-secondary btn-sm" data-file-preview-download target="_blank" rel="noreferrer noopener">Download</a>
+                <button type="button" class="nv-icon-btn" aria-label="Close preview" data-file-preview-close>
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="nv-file-modal__body">
+            <img src="" alt="" class="nv-file-modal__image" data-file-preview-image hidden>
+            <iframe src="about:blank" class="nv-file-modal__frame" title="File preview" data-file-preview-frame hidden sandbox="allow-same-origin allow-scripts"></iframe>
+            <video class="nv-file-modal__media" controls data-file-preview-video hidden>
+                <source src="">
+            </video>
+            <audio class="nv-file-modal__audio" controls data-file-preview-audio hidden>
+                <source src="">
+            </audio>
+
+            <div class="nv-empty nv-empty--large" data-file-preview-fallback hidden>
+                <strong>Inline preview is not available for this file type</strong>
+                Use the dedicated preview page or download the file.
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body>
+<div class="nv-app-shell">
+    <div th:replace="~{fragments/layout :: appSidebar}"></div>
+
+    <div class="nv-main">
+        <div th:replace="~{fragments/layout :: appTopbar('File Preview', 'Open uploaded study material directly in the browser when the file type supports it.')}"></div>
+
+        <main class="nv-page">
+            <div class="nv-breadcrumbs">
+                <a th:href="@{/boards}">Modules</a>
+                <span class="material-symbols-outlined">chevron_right</span>
+                <a th:href="@{/boards/{id}(id=${board.id})}" th:text="${board.title}">Module</a>
+                <span class="material-symbols-outlined">chevron_right</span>
+                <span>File preview</span>
+            </div>
+
+            <section class="nv-page-header nv-page-header--split">
+                <div class="nv-page-header__copy">
+                    <p class="nv-kicker">Reference material</p>
+                    <h2 th:text="${workspaceFile.title}">File title</h2>
+                    <p th:text="${workspaceFile.mimeType != null and !#strings.isEmpty(workspaceFile.mimeType) ? workspaceFile.originalFileName + ' · ' + workspaceFile.mimeType : workspaceFile.originalFileName}">filename.pdf</p>
+                </div>
+                <div class="nv-section-actions">
+                    <a th:href="${backToModuleUrl}" class="nv-btn nv-btn-secondary">Back to module</a>
+                    <a th:href="@{/boards/{boardId}/files/{fileId}/download(boardId=${board.id},fileId=${workspaceFile.id})}" class="nv-btn nv-btn-primary">Download file</a>
+                </div>
+            </section>
+
+            <section class="nv-card nv-file-preview-shell">
+                <div th:if="${!previewable}" class="nv-empty nv-empty--large">
+                    <strong>Preview is not available for this file type</strong>
+                    Open it by downloading the file to your device.
+                </div>
+
+                <div th:if="${previewable}" class="nv-file-preview">
+                    <img th:if="${imagePreview}" th:src="${previewUrl}" alt="File preview" class="nv-file-preview__image">
+
+                    <iframe th:if="${pdfPreview or textPreview}" th:src="${previewUrl}" class="nv-file-preview__frame" title="File preview"></iframe>
+
+                    <video th:if="${videoPreview}" class="nv-file-preview__media" controls>
+                        <source th:src="${previewUrl}" th:type="${workspaceFile.mimeType}">
+                    </video>
+
+                    <audio th:if="${audioPreview}" class="nv-file-preview__audio" controls>
+                        <source th:src="${previewUrl}" th:type="${workspaceFile.mimeType}">
+                    </audio>
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+</body>
+</html>
